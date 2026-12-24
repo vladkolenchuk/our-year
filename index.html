@@ -1,0 +1,3964 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Наш рік — Інтерактивна історія</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;700&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --bg-dark: #1f1714;
+      --panel-bg: rgba(54, 34, 24, 0.94);
+      --panel-border: #e8b472;
+      --panel-inner: #754428;
+      --accent: #f2849e;
+      --accent-gold: #ffd479;
+      --text-main: #fff5e6;
+      --text-muted: #e5c9a8;
+      --font-body: 'Rubik', sans-serif;
+      --font-pixel: 'VT323', monospace;
+      --font-month: 'Pixelify Sans', sans-serif;
+      --font-festive: 'Marck Script', cursive;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background-color: var(--bg-dark);
+      font-family: var(--font-body);
+      color: var(--text-main);
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #3b281e, #1f1714 78%);
+      outline: none;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* HUD */
+    #hud {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 20;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: linear-gradient(180deg, rgba(84, 52, 34, 0.96), rgba(49, 30, 20, 0.96));
+      border: 2px solid var(--panel-border);
+      box-shadow: inset 0 0 0 2px var(--panel-inner), inset 0 2px 0 rgba(255, 239, 204, 0.25), 0 5px 14px rgba(18, 10, 6, 0.55);
+      border-radius: 12px;
+      padding: 7px 13px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .progress-bar-bg {
+      width: 88px;
+      height: 11px;
+      background: rgba(24, 14, 10, 0.65);
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1.5px solid rgba(232, 180, 114, 0.72);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e76f51, #f4a261, #ffd479);
+      transition: width 0.3s ease;
+    }
+
+    .hud-btn {
+      cursor: pointer;
+      background: linear-gradient(180deg, #8c5432, #633920);
+      border: 1.5px solid var(--panel-border);
+      box-shadow: inset 0 1px 0 rgba(255, 238, 204, 0.25), 0 2px 0 #3a2011;
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: bold;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .hud-btn:hover { background: linear-gradient(180deg, #a3643d, #734326); }
+    .hud-btn:active { transform: translateY(1px) scale(0.97); }
+
+    /* Кнопка навігації справа зверху та меню 12 місяців */
+    .hud-nav-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      width: 42px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(84, 52, 34, 0.96), rgba(49, 30, 20, 0.96));
+      border: 2px solid var(--panel-border);
+      box-shadow: inset 0 0 0 2px var(--panel-inner), inset 0 2px 0 rgba(255, 239, 204, 0.25), 0 5px 14px rgba(18, 10, 6, 0.55);
+      border-radius: 12px;
+      color: var(--accent-gold);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .hud-nav-btn:hover { filter: brightness(1.08); }
+    .hud-nav-btn:active { transform: translateY(1px) scale(0.97); }
+
+    #months-menu {
+      position: fixed;
+      top: 56px;
+      right: 10px;
+      display: none;
+      pointer-events: none;
+      grid-template-columns: repeat(2, minmax(112px, 1fr));
+      gap: 6px;
+      padding: 10px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(91, 55, 35, 0.98), rgba(45, 26, 17, 0.98));
+      border: 2.5px solid var(--panel-border);
+      box-shadow: inset 0 0 0 2px var(--panel-inner), 0 12px 28px rgba(0, 0, 0, 0.65);
+      z-index: 45;
+      animation: popIn 0.16s ease-out;
+    }
+    #months-menu.open {
+      display: grid;
+      pointer-events: auto;
+    }
+    .month-jump-btn {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(232, 180, 114, 0.72);
+      background: linear-gradient(180deg, #7d4b2d, #55301b);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      transition: transform 0.08s, background 0.15s;
+    }
+    .month-jump-btn:hover {
+      background: linear-gradient(180deg, #955b38, #663a21);
+      border-color: var(--accent-gold);
+    }
+    .month-jump-btn:active { transform: scale(0.97); }
+
+    /* Toast */
+    #toast-notice {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #5c3925, #3a2317);
+      border: 2px solid var(--panel-border);
+      color: var(--text-main);
+      padding: 8px 15px;
+      border-radius: 12px;
+      font-size: 12px;
+      z-index: 60;
+      display: none;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1.5px var(--panel-inner), 0 6px 18px rgba(0, 0, 0, 0.55);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: rgba(20, 13, 10, 0.78);
+      backdrop-filter: blur(3px);
+      display: none;
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 14px;
+      overflow: hidden;
+      overscroll-behavior: contain;
+      touch-action: none;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #5b3723, #3a2216 62%, #2d1a11);
+      border: 3px solid var(--panel-border);
+      box-shadow: inset 0 0 0 3px var(--panel-inner), inset 0 2px 0 rgba(255, 240, 209, 0.25), 0 16px 40px rgba(0, 0, 0, 0.75);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 22px 20px 20px;
+      text-align: center;
+      position: relative;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.93); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      margin: 0 28px 6px 28px;
+      font-size: 32px;
+      line-height: 1.05;
+      font-family: var(--font-body);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--accent-gold);
+      text-shadow: 0 2px 0 #4a2815, 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 14px 0;
+      line-height: 1.5;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: linear-gradient(180deg, #8b5231, #5e351e);
+      border: 2px solid var(--panel-border);
+      box-shadow: 0 2px 0 #361d0f;
+      color: var(--text-main);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+      z-index: 5;
+    }
+
+    .primary-btn {
+      background: linear-gradient(180deg, #ffe08a, #e59a4c 72%, #c97b32);
+      color: #2f190e;
+      border: 2px solid #fff4d6;
+      box-shadow: inset 0 -2px 0 #9e581e, 0 4px 0 #4a2812, 0 6px 14px rgba(0, 0, 0, 0.35);
+      border-radius: 11px;
+      padding: 10px 22px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: transform 0.1s;
+    }
+
+    .primary-btn:active { transform: translateY(2px) scale(0.97); }
+
+    /* Memory card */
+    #memory-modal .modal-card {
+      width: min(760px, 94vw);
+      max-width: min(760px, 94vw);
+      max-height: calc(100dvh - 28px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(14px, 2.4vh, 22px) clamp(14px, 3vw, 24px) clamp(12px, 2.2vh, 20px);
+      gap: clamp(8px, 1.4vh, 12px);
+    }
+
+    #memory-modal #mem-title {
+      font-size: clamp(22px, 3.2vh, 30px) !important;
+      margin: 0 32px;
+      flex: 0 0 auto;
+    }
+
+    #memory-modal .photo-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: min(60vh, 520px);
+      margin-bottom: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid var(--panel-border);
+      box-shadow: inset 0 0 0 2px var(--panel-inner), 0 8px 22px rgba(0, 0, 0, 0.35);
+      background: linear-gradient(135deg, #4b3124, #7c4d35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      padding: 22px;
+      font-size: 16px;
+      color: #ffe8d6;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .photo-placeholder-icon {
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    #memory-modal .memory-caption {
+      flex: 0 0 auto;
+      width: 100%;
+      font-size: clamp(18px, 2.8vh, 24px);
+      line-height: 1.38;
+      padding: clamp(9px, 1.6vh, 14px) clamp(12px, 2vw, 18px);
+    }
+
+    #memory-modal .primary-btn {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      padding: clamp(8px, 1.4vh, 10px) 22px;
+      font-size: clamp(14px, 2.1vh, 16px);
+    }
+
+    .memory-caption {
+      font-size: 25px;
+      line-height: 1.48;
+      font-family: var(--font-festive);
+      color: #3d2415;
+      background: linear-gradient(180deg, #fff7e6, #f4e2c3);
+      padding: 15px 18px;
+      border-radius: 12px;
+      border: 2px solid #d59d5e;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    /* Mini-game common layout */
+    #mg-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .mg-counter {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent-gold);
+      background: rgba(34, 19, 12, 0.55);
+      border: 1.5px solid rgba(232, 180, 114, 0.65);
+      border-radius: 9px;
+      padding: 4px 14px;
+    }
+
+    .skip-mg-btn {
+      background: rgba(255, 238, 204, 0.06);
+      border: 1.5px dashed rgba(232, 180, 114, 0.72);
+      color: var(--text-muted);
+      border-radius: 9px;
+      padding: 6px 14px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .skip-mg-btn:hover {
+      background: rgba(232, 180, 114, 0.16);
+      color: var(--text-main);
+    }
+
+    /* 1. January: iPhone lock screen */
+    .iphone-lock {
+      background: linear-gradient(160deg, #1b2845, #274060);
+      border: 3px solid #cbd5e1;
+      border-radius: 24px;
+      padding: 22px 16px 18px;
+      width: 100%;
+      max-width: 280px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .lock-time {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 44px;
+      letter-spacing: 2px;
+      color: #fff;
+      line-height: 1;
+    }
+    .lock-date {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin: 6px 0 20px;
+    }
+    .slide-track {
+      position: relative;
+      height: 52px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .slide-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
+      pointer-events: none;
+      padding-left: 34px;
+    }
+    .slide-knob {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #fff;
+      color: #1b2845;
+      font-size: 22px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      touch-action: none;
+      user-select: none;
+    }
+
+    /* 2. February: Heart puzzle 2x2 */
+    .heart-puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 224px;
+      padding: 10px;
+      background: rgba(255, 122, 162, 0.12);
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      transition: box-shadow 0.4s;
+    }
+    .heart-puzzle-grid.complete {
+      box-shadow: 0 0 26px rgba(255, 122, 162, 0.85);
+      border-color: #ffe5ec;
+    }
+    .heart-piece {
+      aspect-ratio: 1;
+      background: #1b1224;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.22s ease, background 0.2s;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .heart-piece-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transform: scale(1.16);
+      transform-origin: center;
+      transition: transform 0.22s ease;
+    }
+    .heart-piece img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* 3. March: Scratch snow */
+    .scratch-container {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 4 / 3;
+      height: auto;
+      min-height: 220px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--panel-border);
+      background: linear-gradient(180deg, #5da66b, #3b8a57);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #231b30;
+      font-weight: bold;
+      font-size: 18px;
+      padding: 12px;
+    }
+    .mg-crop-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background-color: #2c4a3e;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .mg-crop-bg.bg-spring { background: linear-gradient(180deg, #6ab7e2 0%, #9fd6d2 46%, #5da66b 47%, #3b8a57 100%); }
+    .mg-crop-bg.bg-night  { background: linear-gradient(180deg, #121c38 0%, #273b69 68%, #47496e 100%); }
+    .mg-crop-bg.bg-autumn { background: linear-gradient(180deg, #b86b35 0%, #d49446 52%, #8f4d27 100%); }
+    .mg-crop-bg.bg-wine   { background: radial-gradient(circle at 50% 45%, #5c2a22, #261412 80%); }
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      z-index: 2;
+    }
+
+    /* 4, 8, 10: Interactive stages */
+    .mg-stage {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 4 / 3;
+      height: auto;
+      min-height: 220px;
+      border-radius: 12px;
+      border: 2px solid var(--panel-border);
+      overflow: hidden;
+      touch-action: none;
+      background-color: #2c4a3e;
+    }
+    .stage-meadow { background-color: #3b8a57; }
+    .stage-night { background-color: #17223b; }
+    .stage-autumn { background-color: #8f4d27; }
+    .mg-spawn-item {
+      position: absolute;
+      font-size: 32px;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+      user-select: none;
+      z-index: 4;
+    }
+    .mg-spawn-sprite {
+      display: block;
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+    .checklist-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 239, 214, 0.09);
+      border: 1.5px solid rgba(232, 180, 114, 0.55);
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .check-item.done {
+      background: rgba(116, 168, 108, 0.28);
+      border-color: #a7d49b;
+      text-decoration: line-through;
+      color: #f3faee;
+    }
+    .diploma-banner {
+      width: 100%;
+      background: linear-gradient(180deg, #fff6e0, #f3dca8);
+      color: #3d2415;
+      border: 3px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 18px;
+      animation: popIn 0.25s ease-out;
+    }
+
+    /* 6. June: Birthday Cake */
+    .birthday-stage {
+      --cake-scale: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      max-width: 396px;
+      min-height: 356px;
+      padding: 58px 12px 14px;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 209, 102, 0.16), rgba(0, 0, 0, 0.45));
+      border: 2px solid rgba(229, 169, 108, 0.55);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: background 0.45s ease;
+    }
+    .birthday-stage.all-lit {
+      background: radial-gradient(circle at 50% 48%, rgba(255, 209, 102, 0.34), rgba(0, 0, 0, 0.45));
+    }
+    .birthday-cake-assembly {
+      position: relative;
+      width: 280px;
+      height: 334px;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform: scale(var(--cake-scale));
+      transform-origin: bottom center;
+    }
+    .birthday-cake-img {
+      width: 274px;
+      height: 218px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+    .candles-row {
+      position: absolute;
+      left: 50%;
+      bottom: 196px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0px;
+      z-index: 3;
+      pointer-events: none;
+      width: 280px;
+      height: 126px;
+    }
+    .candle-btn {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 22px;
+      height: 113px;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: visible;
+      pointer-events: auto;
+      transition: filter 0.25s ease;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+    }
+    .candle-btn:nth-child(1) { transform: translate(calc(-50% + 48px), 10px); z-index: 1; }
+    .candle-btn:nth-child(2) { transform: translate(calc(-50% + 24px), 3px); z-index: 2; }
+    .candle-btn:nth-child(3) { transform: translate(-50%, 0px); z-index: 3; }
+    .candle-btn:nth-child(4) { transform: translate(calc(-50% - 24px), 3px); z-index: 2; }
+    .candle-btn:nth-child(5) { transform: translate(calc(-50% - 48px), 10px); z-index: 1; }
+    .candle-sprite-img {
+      display: block;
+      width: 63px;
+      height: 113px;
+      flex: 0 0 auto;
+      object-fit: contain;
+      object-position: center bottom;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+    .candle-btn.lit {
+      filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.95));
+    }
+
+    /* 7. July: Sand treasure */
+    .sand-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 270px;
+    }
+    .sand-cell {
+      aspect-ratio: 1;
+      background: linear-gradient(145deg, #f2dba7, #d9b477);
+      border: 2px solid #b58c4c;
+      border-radius: 12px;
+      font-size: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #5c3a21;
+      transition: transform 0.12s, background 0.2s;
+    }
+    .sand-cell.dug {
+      background: #c7a065;
+      border-style: dashed;
+    }
+    .sand-cell.found {
+      background: #72efdd;
+      border-color: #fff;
+      animation: popIn 0.2s ease-out;
+    }
+    .sand-cell .mg-spawn-sprite {
+      width: 42px;
+      height: 42px;
+    }
+    /* 9. September: Schedule */
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+    .day-slot {
+      background: rgba(255, 239, 214, 0.08);
+      border: 2px dashed rgba(232, 180, 114, 0.62);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 12px;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+    .day-slot.filled {
+      border-style: solid;
+      border-color: #ffd479;
+      background: rgba(255, 212, 121, 0.22);
+    }
+    .flavor-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .flavor-btn {
+      background: linear-gradient(180deg, #7d4b2d, #59331d);
+      border: 2px solid var(--panel-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .flavor-btn:active { transform: scale(0.96); }
+
+    /* 11. November: Mulled wine */
+    .mug-stage {
+      font-size: 62px;
+      line-height: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 0;
+    }
+    .ing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .ing-btn {
+      background: linear-gradient(180deg, #7d4b2d, #59331d);
+      border: 2px solid var(--panel-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .ing-btn.added {
+      background: rgba(231, 111, 81, 0.35);
+      border-color: #ffd166;
+      opacity: 0.75;
+    }
+
+    /* 12. December: Christmas tree */
+    .tree-stage {
+      position: relative;
+      width: 240px;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+    .tree-sprite-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    }
+    .tree-ornament {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s, background 0.2s;
+      z-index: 3;
+    }
+    .tree-ornament.hung {
+      border-style: solid;
+      border-color: #ffd166;
+      background: rgba(255, 209, 102, 0.28);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.85);
+      animation: popIn 0.2s ease-out;
+    }
+    .tree-ornament-img {
+      display: block;
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    /* Final letter */
+    #final-letter-text {
+      text-align: left;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 22px;
+      font-family: var(--font-festive);
+      background: linear-gradient(180deg, #fff7e6, #f2dec0);
+      color: #3a2214;
+      padding: 18px;
+      border-radius: 12px;
+      border: 3px solid var(--panel-border);
+      min-height: 160px;
+      box-shadow: inset 0 2px 8px rgba(74, 40, 18, 0.14);
+    }
+
+    .countdown-box {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--accent-gold);
+      background: rgba(34, 19, 12, 0.45);
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid var(--accent-gold);
+      margin: 12px 0;
+    }
+
+    @media (max-width: 520px) {
+      .modal-title { font-size: 28px; }
+      #memory-modal .modal-card {
+        width: 96vw;
+        max-width: 96vw;
+        max-height: calc(100dvh - 18px);
+        padding: 12px 12px 12px;
+        gap: 8px;
+      }
+      #memory-modal #mem-title {
+        font-size: 22px !important;
+      }
+      #memory-modal .photo-frame {
+        max-height: 52vh;
+      }
+      #memory-modal .memory-caption {
+        font-size: 19px;
+        padding: 9px 12px;
+      }
+      .birthday-stage {
+        --cake-scale: 0.72;
+        max-width: 100%;
+        min-height: 266px;
+        padding: 24px 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="game-wrapper" tabindex="0">
+  <canvas id="gameCanvas" tabindex="0"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-left">
+      <div class="hud-pill">
+        <span>💖 <span id="progress-text">0/12</span></span>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <button class="hud-btn" id="reset-btn" type="button" title="Почати гру заново">↺ Рестарт</button>
+      </div>
+    </div>
+    <div class="hud-right">
+      <button class="hud-nav-btn" id="months-menu-btn" type="button" title="Перейти до місяця" aria-expanded="false" aria-controls="months-menu">
+        <!-- Місце для власного SVG замість тексту -->
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="3" />
+          <path d="M8 2v4M16 2v4M3 10h18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="months-menu" role="menu" aria-label="Швидкий перехід до місяця"></div>
+
+  <div id="toast-notice" role="status" aria-live="polite"></div>
+</div>
+
+<!-- 1. Start modal -->
+<div class="modal-backdrop open" id="start-modal">
+  <div class="modal-card">
+    <h2 class="modal-title">Наш рік</h2>
+    <div class="modal-subtitle">
+      Невеличка подорож крізь усі 12 місяців наших спогадів.<br>
+      Торкнися або затисни екран, щоб іти туди, або керуй <b>WASD</b> / стрілками.
+    </div>
+
+    <div style="display:flex; justify-content:center; align-items:center; margin:14px auto 10px;">
+      <canvas id="previewCanvas" width="120" height="120" style="width:120px; height:120px; image-rendering:pixelated; background:radial-gradient(circle at 50% 45%, rgba(255,224,150,0.2), rgba(45,25,16,0.68)); border:2.5px solid var(--panel-border); box-shadow: inset 0 0 0 2px var(--panel-inner); border-radius:16px;"></canvas>
+    </div>
+    <div class="modal-subtitle" id="start-sprite-status" style="margin-top:0; margin-bottom:6px; font-size:14px; font-family:var(--font-body); font-weight:700; color:var(--accent-gold);">Збираємось у подорож : 0%</div>
+
+    <button class="primary-btn" id="start-game-btn" type="button" style="display:none;">Почати гру</button>
+  </div>
+</div>
+
+<!-- 2. Memory modal -->
+<div class="modal-backdrop" id="memory-modal">
+  <div class="modal-card">
+    <button class="close-btn" type="button" data-close="memory-modal">✕</button>
+    <h3 class="modal-title" id="mem-title" style="font-family:var(--font-month); font-size:24px; line-height:1.25;">Місяць</h3>
+    <div class="photo-frame" id="mem-photo-box"></div>
+    <div class="memory-caption" id="mem-caption"></div>
+    <button class="primary-btn" type="button" data-close="memory-modal">Зберегти в серці 💕</button>
+  </div>
+</div>
+
+<!-- 3. Note modal -->
+<div class="modal-backdrop" id="note-modal">
+  <div class="modal-card">
+    <button class="close-btn" type="button" data-close="note-modal">✕</button>
+    <h3 class="modal-title">💌 Таємна записка</h3>
+    <div class="memory-caption" id="note-text" style="font-size:24px; padding:18px;"></div>
+    <button class="primary-btn" type="button" data-close="note-modal">Посміхнутися 😊</button>
+  </div>
+</div>
+
+<!-- 4. Mini-game modal -->
+<div class="modal-backdrop" id="minigame-modal">
+  <div class="modal-card">
+    <button class="close-btn" type="button" data-close="minigame-modal">✕</button>
+    <h3 class="modal-title" id="mg-title">Міні-гра</h3>
+    <div class="modal-subtitle" id="mg-subtitle"></div>
+    <div id="mg-body"></div>
+  </div>
+</div>
+
+<!-- 5. Final letter modal -->
+<div class="modal-backdrop" id="final-modal">
+  <div class="modal-card">
+    <button class="close-btn" type="button" data-close="final-modal">✕</button>
+    <h3 class="modal-title">🎆 Наш затишний будиночок</h3>
+    <div id="final-lock-view" style="display:none;">
+      <p style="font-size:14px; color:var(--text-muted);">Цей лист відкриється зовсім скоро…</p>
+      <div class="countdown-box" id="countdown-display">00д : 00г : 00хв : 00с</div>
+      <p style="font-size:12px; color:var(--text-muted);">Терпіння, кохання того варте 💖</p>
+    </div>
+    <div id="final-letter-view" style="display:none;">
+      <div id="final-letter-text"></div>
+      <button class="primary-btn" type="button" data-close="final-modal">Обійняти міцно 🤗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* =====================================================================
+     НАЛАШТУВАННЯ ГРИ
+     ===================================================================== */
+  const ENABLE_LOCK = false;
+  const UNLOCK_DATE = "2026-12-31T23:59:59";
+  /* [ЗАХИЩЕНО — НЕ ЧІПАТИ БЕЗ ЗГОДИ КОРИСТУВАЧА] */
+  const GIRL_SHEET_URL = "https://i.postimg.cc/pLF4r3rS/Gemini-Generated-Image-835e992fcce5b486.png";
+  const BOY_SHEET_URL = "https://i.postimg.cc/8PjMRShX/Gemini-Generated-Image-fe0d5a84e3b7c1aa.png";
+  const ENV_TREES_SHEET_URL = "https://i.postimg.cc/RCfQy93N/Gemini-Generated-Image-3abdcc51e05d9ea5.png";
+  const PROPS_SHEET_URL = "https://i.postimg.cc/7hnyQd83/Gemini-Generated-Image-8bdc21c51d6502dc.png";
+  const CABIN_SPRITE_URL = "https://i.postimg.cc/nzVgTkYR/Gemini-Generated-Image-2d5433f6c8cdccf3.png";
+  const MINIGAME_BG_SHEET_URL = "https://i.postimg.cc/jjdfZwmN/Gemini-Generated-Image-c1d593ba2871e52c.png";
+  const HERO_SPRITES_SHEET_URL = "https://i.postimg.cc/TP99PXMn/Gemini-Generated-Image-8033aeecdd4073b1.png";
+  const MINIGAME_PROPS_SHEET_URL = "https://i.postimg.cc/D0ZJPtM6/Gemini-Generated-Image-5fb7ce95248bd489.png";
+  const BIRTHDAY_CANDLE_SHEET_URL = "https://i.postimg.cc/656ys2tM/Gemini-Generated-Image-6501bc781ad5703e.png";
+  const BIRTHDAY_CANDLE_OFF_URL = "";
+  const BIRTHDAY_CANDLE_ON_URL = "";
+
+  const MEMORIES = [
+    { month: "Січень",   icon: "❄️", minigame: "slide_unlock",      image: "https://drive.google.com/thumbnail?id=1vdQE4XRdSTdvezIgKhBeVBRC74N2EQ6h&sz=w1200", caption: "27 січня, 1:36 — момент, з якого почалася наша особлива історія. Дякую, що ти є!" },
+    { month: "Лютий",    icon: "💝", minigame: "heart_puzzle",      image: "https://drive.google.com/thumbnail?id=165_2NKUNy36kzNgh8omcV5zKBrMOojSK&sz=w1200", caption: "Лютий був холодним, але поруч із тобою навіть найлютіші морози здавалися теплими." },
+    { month: "Березень", icon: "☀️", minigame: "melt_snow",         image: "https://drive.google.com/thumbnail?id=1-9Mwjvelw3bPkwl-2YX3n6_M3nOHkAWA&sz=w1200", caption: "Разом із першим весняним сонцем розквітло і все навколо нас." },
+    { month: "Квітень",  icon: "🌷", minigame: "pick_flowers",      image: "https://drive.google.com/thumbnail?id=1PbQ_6cjgZ2kheSWwmuL0aAr35658JqnE&sz=w1200", caption: "Квітневі прогулянки, квіти та твій сміх — мої улюблені спогади весни." },
+    { month: "Травень",  icon: "🎓", minigame: "session_checklist", image: "https://drive.google.com/thumbnail?id=1Qb-LGs9n0_e058o6MLX9Ym__8M4tYU8n&sz=w1200", caption: "Разом ми впораємося з будь-якою сесією, дедлайнами та випробуваннями!" },
+    { month: "Червень",  icon: "🎂", minigame: "birthday_cake",     image: "https://drive.google.com/thumbnail?id=1rdKvouMNpJRZdWTRNwTZ3Mbp8zj2DwyF&sz=w1200", caption: "День народження — теплий торт, свічки, бажання і щастя бути поруч із тобою." },
+    { month: "Липень",   icon: "🏖️", minigame: "sand_treasure",     image: "https://drive.google.com/thumbnail?id=11iULnVDzGdb0z5Y3EWyNRVvxJsOX1Br3&sz=w1200", caption: "Біля річки, під сонцем — найкращий скарб цього літа завжди був поруч зі мною." },
+    { month: "Серпень",  icon: "🌠", minigame: "catch_stars",       image: "https://drive.google.com/thumbnail?id=107EN06L3Hfvmen44-vXc28-SB2E7L53z&sz=w1200", caption: "Зорепад бажань. Моє головне бажання вже збулося — це ти." },
+    { month: "Вересень", icon: "📚", minigame: "schedule_builder",  image: "https://drive.google.com/thumbnail?id=1pdoo-JvPwASgjDUCPXoj63qx4eKDZK5Z&sz=w1200", caption: "Новий навчальний рік, нові пари й перерви на каву, які так приємно ділити з тобою." },
+    { month: "Жовтень",  icon: "🍂", minigame: "gather_leaves",     image: "https://drive.google.com/thumbnail?id=16ZPjAgH8cSlzfjy62h-vty_LQpQmJYFh&sz=w1200", caption: "Золота осінь, шурхіт листя під ногами й теплі обійми в прохолодні дні." },
+    { month: "Листопад", icon: "🍷", minigame: "mulled_wine",        image: "https://drive.google.com/thumbnail?id=1d2dYlsU24ztutpDSH-j68UmEYWzNRU5V&sz=w1200", caption: "Глінтвейн, улюблений фільм і один плед на двох — наш ідеальний листопад." },
+    { month: "Грудень",  icon: "🎄", minigame: "decorate_tree",     image: "https://drive.google.com/thumbnail?id=1NdgSpxVV2qqZ6UBfl7llFKtUHistPPop&sz=w1200", caption: "Святкова ялинка, вогники і ще один щасливий рік, який ми прожили разом!" }
+  ];
+
+  const NOTES = [
+    "Ти — найкраще, що трапилося зі мною цього року 💖",
+    "Твоя посмішка робить будь-який день світлішим ✨",
+    "Дякую за кожну розмову, жарт і підтримку 🤗",
+    "Мені подобається бути поруч із тобою навіть у тиші 🌙",
+    "Обіймаю тебе міцно-міцно прямо зараз 💕",
+    "Попереду ще стільки неймовірних моментів разом! 🚀"
+  ];
+
+  const FINAL_LETTER = `Моя найдорожча,
+
+Дякую тобі за цей неймовірний рік!
+За кожну посмішку, за кожну прогулянку, за тепло твоїх рук і за те, що ти завжди поруч.
+
+Пройшовши цю маленьку гру, я просто хотів ще раз нагадати, як сильно я ціную кожну мить, проведену з тобою — від 27 січня о 1:36 до сьогоднішнього дня.
+
+Нехай наступний рік подарує нам ще більше щасливих спогадів, подорожей, затишних вечорів і здійснених мрій.`;
+
+  const STORAGE_KEY = "our_year_story_v1";
+
+  function loadState() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {}
+    return { unlocked: [], notesRead: [], cabinOpened: false };
+  }
+
+  function saveState() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {}
+  }
+
+  const savedState = loadState();
+
+  const WORLD_WIDTH = 6800;
+  const WORLD_HEIGHT = 640;
+  const PATH_Y_CENTER = 360;
+
+  function getPathY(x) {
+    return PATH_Y_CENTER + Math.sin(x * 0.0028) * 58;
+  }
+
+  const SEASONS = [
+    { key: "winter", label: "❄️ Зима",  start: 0,    bgTop: "#17223b", bgBot: "#3b597d", ground: "#8fb3d4", groundAccent: "#b8d4ec", pathEdge: "#5c7694", path: "#c9d9e8" },
+    { key: "spring", label: "🌸 Весна", start: 1350, bgTop: "#3d82b5", bgBot: "#9fd6d2", ground: "#5da66b", groundAccent: "#7ec482", pathEdge: "#8a6248", path: "#d9b48f" },
+    { key: "summer", label: "☀️ Літо",  start: 3150, bgTop: "#1f78ab", bgBot: "#78cde0", ground: "#3b8a57", groundAccent: "#56a86c", pathEdge: "#9c7442", path: "#e5c687" },
+    { key: "autumn", label: "🍂 Осінь", start: 4950, bgTop: "#4a2e42", bgBot: "#9e5a49", ground: "#9e6238", groundAccent: "#bf7d47", pathEdge: "#5e3622", path: "#a86b43" }
+  ];
+
+  function getSeasonAt(x) {
+    if (x >= 4950 && x < 5620) return SEASONS[3];
+    if (x >= 5620) return SEASONS[0];
+    if (x >= 3150) return SEASONS[2];
+    if (x >= 1350) return SEASONS[1];
+    return SEASONS[0];
+  }
+
+  function hexToRgb(hex) {
+    const clean = hex.replace("#", "");
+    const num = parseInt(clean, 16);
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+
+  function lerpColor(hexA, hexB, t) {
+    const a = hexToRgb(hexA);
+    const b = hexToRgb(hexB);
+    const r = Math.round(a.r + (b.r - a.r) * t);
+    const g = Math.round(a.g + (b.g - a.g) * t);
+    const bl = Math.round(a.b + (b.b - a.b) * t);
+    return `rgb(${r}, ${g}, ${bl})`;
+  }
+
+  function getBlendedSeasonPalette(x) {
+    const blendSpan = 360;
+    const transitions = [
+      { at: 1350, from: SEASONS[0], to: SEASONS[1] },
+      { at: 3150, from: SEASONS[1], to: SEASONS[2] },
+      { at: 4950, from: SEASONS[2], to: SEASONS[3] },
+      { at: 5620, from: SEASONS[3], to: SEASONS[0] }
+    ];
+    for (const tr of transitions) {
+      const dist = x - tr.at;
+      if (Math.abs(dist) < blendSpan * 0.5) {
+        const t = (dist + blendSpan * 0.5) / blendSpan;
+        return {
+          bgTop: lerpColor(tr.from.bgTop, tr.to.bgTop, t),
+          bgBot: lerpColor(tr.from.bgBot, tr.to.bgBot, t),
+          ground: lerpColor(tr.from.ground, tr.to.ground, t),
+          groundAccent: lerpColor(tr.from.groundAccent, tr.to.groundAccent, t),
+          pathEdge: lerpColor(tr.from.pathEdge, tr.to.pathEdge, t),
+          path: lerpColor(tr.from.path, tr.to.path, t)
+        };
+      }
+    }
+    const s = getSeasonAt(x);
+    return {
+      bgTop: s.bgTop,
+      bgBot: s.bgBot,
+      ground: s.ground,
+      groundAccent: s.groundAccent,
+      pathEdge: s.pathEdge,
+      path: s.path
+    };
+  }
+
+  const memoryObjects = MEMORIES.map((data, idx) => {
+    const x = 320 + idx * 490;
+    return { type: "memory", id: idx, x, y: getPathY(x) - 18, data };
+  });
+
+  const noteObjects = NOTES.map((text, idx) => {
+    const x = 620 + idx * 940;
+    const offsetY = idx % 2 === 0 ? 54 : -60;
+    return { type: "note", id: idx, x, y: getPathY(x) + offsetY, text };
+  });
+
+  const cabinObject = { type: "cabin", id: "cabin", x: 6550, y: getPathY(6550) - 70 };
+
+  function getCabinBounds() {
+    const cx = cabinObject.x;
+    const cy = cabinObject.y + 26;
+    let destH = Math.round(178 * 1.7);
+    let destW = destH;
+    if (cabinSpriteState.ready && !cabinSpriteState.failed && cabinSpriteState.canvas) {
+      const sprite = cabinSpriteState.canvas;
+      const aspect = sprite.width / Math.max(1, sprite.height);
+      destW = Math.round(destH * Math.max(0.6, Math.min(1.6, aspect)));
+    }
+    const triggerW = destW * 0.42;
+    const triggerTop = cy - destH * 0.14;
+    const triggerBottom = cy + destH * 0.24;
+    return {
+      left: cx - destW / 2,
+      right: cx + destW / 2,
+      top: cy - destH * 0.68,
+      bottom: cy + destH * 0.32,
+      triggerLeft: cx - triggerW / 2,
+      triggerRight: cx + triggerW / 2,
+      triggerTop,
+      triggerBottom,
+      cx,
+      cy,
+      w: destW,
+      h: destH
+    };
+  }
+
+  function isPointInCabin(wx, wy) {
+    const b = getCabinBounds();
+    // Хітбокс для кліку/тапу по картинці будиночка
+    return wx >= b.left && wx <= b.right && wy >= b.top && wy <= b.bottom;
+  }
+
+  function isPlayerNearCabinCenter() {
+    const b = getCabinBounds();
+    const centerY = b.cy + b.h * 0.14;
+    const radiusX = b.w * 0.18;
+    const radiusY = b.h * 0.22;
+    return Math.abs(player.x - b.cx) <= radiusX && Math.abs(player.y - centerY) <= radiusY;
+  }
+
+  const decorations = [];
+  for (let i = 0; i < 125; i++) {
+    const x = 80 + i * 54 + Math.sin(i * 12.9898) * 18;
+    const above = i % 2 === 0;
+    const y = above ? getPathY(x) - 95 - (i % 3) * 32 : getPathY(x) + 105 + (i % 3) * 28;
+    if (Math.hypot(x - cabinObject.x, y - cabinObject.y) < 130) continue;
+    decorations.push({ x, y, scale: 0.8 + (i % 4) * 0.14 });
+  }
+
+  const groundTufts = [];
+  for (let i = 0; i < 520; i++) {
+    const seed = Math.sin(i * 78.233) * 43758.5453;
+    const frac = seed - Math.floor(seed);
+    const x = (i / 520) * WORLD_WIDTH + frac * 18;
+    const bandOffset = ((i % 9) - 4) * 52 + (frac - 0.5) * 26;
+    const y = getPathY(x) + bandOffset;
+    if (Math.abs(y - getPathY(x)) < 56) continue;
+    groundTufts.push({ x, y, kind: i % 3, size: 2 + (i % 3) });
+  }
+
+  const particles = Array.from({ length: 130 }, () => ({
+    x: Math.random() * WORLD_WIDTH,
+    y: Math.random() * WORLD_HEIGHT,
+    speedX: -12 + Math.random() * 24,
+    speedY: 18 + Math.random() * 32,
+    size: 3 + Math.random() * 3
+  }));
+
+  let fireworksActive = false;
+  let fireworks = [];
+  let cabinAutoTriggered = false;
+  let cameraLockedAfterFinalLetter = Boolean(savedState.cabinOpened);
+  const FW_COLORS = ["#ff7aa2", "#ffd166", "#72efdd", "#fff6ed", "#c77dff"];
+
+  function spawnFirework(x, y) {
+    const count = 24;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+      const speed = 65 + Math.random() * 125;
+      const maxLife = 0.85 + Math.random() * 0.55;
+      fireworks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 30,
+        life: maxLife,
+        maxLife,
+        color: FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)]
+      });
+    }
+  }
+
+  const player = { x: 120, y: getPathY(120), speed: 245, dir: 1, facing: "down", walkFrame: 0, moving: false, pose: "normal", alpha: savedState.cabinOpened ? 0 : 1 };
+  const boyfriend = { x: 75, y: getPathY(75), dir: 1, facing: "down", walkFrame: 0, alpha: 0, pose: "normal" };
+  const trail = [];
+
+  let introActive = false;
+  let introTimer = 0;
+  let introDone = savedState.unlocked.includes(0);
+  let boyfriendVisible = savedState.unlocked.includes(0) && !savedState.cabinOpened;
+  if (boyfriendVisible) boyfriend.alpha = 1;
+
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const camera = { x: 0, y: 0 };
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  let currentDpr = 1;
+
+  function resizeCanvas() {
+    currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = Math.max(320, window.innerWidth);
+    viewH = Math.max(240, window.innerHeight);
+    canvas.width = Math.round(viewW * currentDpr);
+    canvas.height = Math.round(viewH * currentDpr);
+    canvas.style.width = viewW + "px";
+    canvas.style.height = viewH + "px";
+    ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+
+  function updateHUD() {
+    const count = savedState.unlocked.length;
+    document.getElementById("progress-text").textContent = `${count}/12`;
+    document.getElementById("progress-fill").style.width = `${(count / 12) * 100}%`;
+  }
+
+  /* =====================================================================
+     МЕНЮ ШВИДКОГО ПЕРЕХОДУ ДО 12 МІСЯЦІВ
+     ===================================================================== */
+  const monthsMenuBtn = document.getElementById("months-menu-btn");
+  const monthsMenu = document.getElementById("months-menu");
+
+  function closeMonthsMenu() {
+    if (!monthsMenu) return;
+    monthsMenu.classList.remove("open");
+    if (monthsMenuBtn) monthsMenuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function teleportToMonth(monthIdx) {
+    const targetObj = memoryObjects[monthIdx];
+    if (!targetObj) return;
+
+    closeMonthsMenu();
+    releaseIntroCutscene();
+    clearHeldKeys();
+    isPointerHolding = false;
+    moveTarget = null;
+    moveMarker = null;
+
+    const destX = Math.max(40, Math.min(WORLD_WIDTH - 40, targetObj.x - 42));
+    const destY = Math.max(120, Math.min(WORLD_HEIGHT - 60, targetObj.y + 26));
+
+    player.x = destX;
+    player.y = destY;
+    player.dir = 1;
+    player.facing = "down";
+    player.moving = false;
+    player.pose = "normal";
+
+    if (boyfriendVisible && boyfriend.alpha > 0.01) {
+      boyfriend.x = Math.max(40, destX - 44);
+      boyfriend.y = destY + 4;
+      boyfriend.dir = 1;
+      boyfriend.facing = "down";
+      boyfriend.pose = "normal";
+    }
+
+    trail.length = 0;
+    camera.x = Math.max(0, Math.min(WORLD_WIDTH - viewW, player.x - viewW / 2));
+    camera.y = (viewH - WORLD_HEIGHT) / 2;
+    focusGameSurface();
+  }
+
+  if (monthsMenu && monthsMenuBtn) {
+    MEMORIES.forEach((mem, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "month-jump-btn";
+      btn.setAttribute("role", "menuitem");
+      btn.textContent = mem.month;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        teleportToMonth(idx);
+      });
+      monthsMenu.appendChild(btn);
+    });
+
+    monthsMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !monthsMenu.classList.contains("open");
+      monthsMenu.classList.toggle("open", willOpen);
+      monthsMenuBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (!monthsMenu.classList.contains("open")) return;
+      if (!monthsMenu.contains(e.target) && !monthsMenuBtn.contains(e.target)) {
+        closeMonthsMenu();
+      }
+    });
+  }
+
+  /* =====================================================================
+     КЕРУВАННЯ
+     ===================================================================== */
+  const keys = { up: false, down: false, left: false, right: false };
+  let moveTarget = null;
+  let isPointerHolding = false;
+  let activePointerId = null;
+  let pointerClient = { x: 0, y: 0 };
+  let touchDragOrigin = null;
+  let touchDragVector = { x: 0, y: 0 };
+  let moveMarker = null;
+
+  function clearHeldKeys() {
+    keys.up = keys.down = keys.left = keys.right = false;
+    touchDragOrigin = null;
+    touchDragVector.x = 0;
+    touchDragVector.y = 0;
+  }
+
+  function focusGameSurface() {
+    try {
+      window.focus();
+      if (canvas && typeof canvas.focus === "function") {
+        canvas.focus({ preventScroll: true });
+      }
+    } catch (_) {}
+  }
+
+  function anyModalOpen() {
+    if (monthsMenu && monthsMenu.classList.contains("open")) return true;
+    return Array.from(document.querySelectorAll(".modal-backdrop")).some((m) => {
+      if (!m.classList.contains("open")) return false;
+      const st = window.getComputedStyle(m);
+      const r = m.getBoundingClientRect();
+      return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0;
+    });
+  }
+
+  function releaseIntroCutscene() {
+    introActive = false;
+    introTimer = 0;
+    introDone = true;
+    const janUnlocked = savedState.unlocked.includes(0) && !savedState.cabinOpened;
+    boyfriendVisible = janUnlocked;
+    boyfriend.alpha = janUnlocked ? 1 : 0;
+    updateHUD();
+  }
+
+  function clearStaleLocksIfUnblocked() {
+    if (anyModalOpen()) return;
+    if (introActive && (introTimer > 4.5 || savedState.unlocked.includes(0) || player.x >= memoryObjects[0].x - 24)) {
+      releaseIntroCutscene();
+    }
+  }
+
+  function isTypingInFormField(e) {
+    const el = e.target || document.activeElement;
+    if (!el) return false;
+    const tag = (el.tagName || "").toLowerCase();
+    return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
+  }
+
+  function getMovementDirectionFromEvent(e) {
+    const code = e.code || "";
+    const k = (e.key || "").toLowerCase();
+    if (code === "KeyW" || code === "ArrowUp" || k === "w" || k === "arrowup" || k === "ц") return "up";
+    if (code === "KeyS" || code === "ArrowDown" || k === "s" || k === "arrowdown" || k === "і" || k === "ы") return "down";
+    if (code === "KeyA" || code === "ArrowLeft" || k === "a" || k === "arrowleft" || k === "ф") return "left";
+    if (code === "KeyD" || code === "ArrowRight" || k === "d" || k === "arrowright" || k === "в" || k === "а") return "right";
+    return null;
+  }
+
+  function clientToWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width > 0 ? viewW / rect.width : 1;
+    const scaleY = rect.height > 0 ? viewH / rect.height : 1;
+    const localX = (clientX - rect.left) * scaleX;
+    const localY = (clientY - rect.top) * scaleY;
+    return {
+      x: Math.max(40, Math.min(WORLD_WIDTH - 40, localX + camera.x)),
+      y: Math.max(120, Math.min(WORLD_HEIGHT - 60, localY - camera.y))
+    };
+  }
+
+  function handleKeyDown(e) {
+    if (isTypingInFormField(e)) return;
+    if (cameraLockedAfterFinalLetter && !anyModalOpen()) return;
+    const dir = getMovementDirectionFromEvent(e);
+    const code = e.code || "";
+    const k = (e.key || "").toLowerCase();
+    const isInteract = code === "KeyE" || code === "Space" || k === "e" || k === "у" || e.key === " ";
+
+    if (dir) {
+      if (!anyModalOpen()) {
+        if (introActive) releaseIntroCutscene();
+        e.preventDefault();
+        moveTarget = null;
+        moveMarker = null;
+        isPointerHolding = false;
+        keys[dir] = true;
+      }
+      return;
+    }
+
+    if (isInteract && !anyModalOpen()) {
+      if (introActive) releaseIntroCutscene();
+      e.preventDefault();
+      tryInteract();
+    }
+  }
+
+  function handleKeyUp(e) {
+    const dir = getMovementDirectionFromEvent(e);
+    if (dir) keys[dir] = false;
+  }
+
+  window.addEventListener("keydown", handleKeyDown, { passive: false, capture: true });
+  window.addEventListener("keyup", handleKeyUp, { capture: true });
+
+  window.addEventListener("blur", () => {
+    clearHeldKeys();
+    isPointerHolding = false;
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clearHeldKeys();
+      isPointerHolding = false;
+    }
+  });
+
+  canvas.addEventListener("pointerdown", (e) => {
+    focusGameSurface();
+    if (anyModalOpen()) return;
+    if (cameraLockedAfterFinalLetter) {
+      openFinalCabin();
+      return;
+    }
+    if (introActive) releaseIntroCutscene();
+    isPointerHolding = true;
+    activePointerId = e.pointerId;
+    pointerClient.x = e.clientX;
+    pointerClient.y = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+    if (e.pointerType === "touch") {
+      touchDragOrigin = { x: e.clientX, y: e.clientY };
+      touchDragVector.x = 0;
+      touchDragVector.y = 0;
+    }
+
+    const worldPt = clientToWorld(e.clientX, e.clientY);
+    if (isPointInCabin(worldPt.x, worldPt.y)) {
+      const b = getCabinBounds();
+      const tx = b.cx;
+      const ty = b.cy + b.h * 0.2;
+      moveTarget = { x: tx, y: ty, obj: cabinObject };
+      moveMarker = { x: tx, y: ty, life: 0.75, maxLife: 0.75 };
+      return;
+    }
+
+    const clickedObj = findClosestInteractable(worldPt.x, worldPt.y, 72);
+    if (clickedObj) {
+      const tx = clickedObj.x;
+      const ty = clickedObj.type === "cabin" ? clickedObj.y + 52 : clickedObj.y + 18;
+      moveTarget = { x: tx, y: ty, obj: clickedObj };
+      moveMarker = { x: tx, y: ty, life: 0.75, maxLife: 0.75 };
+    } else if (e.pointerType !== "touch") {
+      moveTarget = { x: worldPt.x, y: worldPt.y, obj: null };
+      moveMarker = { x: worldPt.x, y: worldPt.y, life: 0.75, maxLife: 0.75 };
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!isPointerHolding || e.pointerId !== activePointerId || anyModalOpen()) return;
+    pointerClient.x = e.clientX;
+    pointerClient.y = e.clientY;
+
+    if (e.pointerType === "touch" && touchDragOrigin) {
+      const dx = e.clientX - touchDragOrigin.x;
+      const dy = e.clientY - touchDragOrigin.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 10) {
+        touchDragVector.x = dx / dist;
+        touchDragVector.y = dy / dist;
+        moveTarget = null;
+        moveMarker = null;
+      } else {
+        touchDragVector.x = 0;
+        touchDragVector.y = 0;
+      }
+      return;
+    }
+
+    const worldPt = clientToWorld(e.clientX, e.clientY);
+    moveTarget = { x: worldPt.x, y: worldPt.y, obj: null };
+    moveMarker = { x: worldPt.x, y: worldPt.y, life: 0.45, maxLife: 0.45 };
+  });
+
+  function stopPointerHold(e) {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    isPointerHolding = false;
+    activePointerId = null;
+    touchDragOrigin = null;
+    touchDragVector.x = 0;
+    touchDragVector.y = 0;
+  }
+
+  canvas.addEventListener("pointerup", stopPointerHold);
+  canvas.addEventListener("pointercancel", stopPointerHold);
+
+  document.getElementById("start-game-btn").addEventListener("click", () => {
+    closeMonthsMenu();
+    document.getElementById("start-modal").classList.remove("open");
+    clearHeldKeys();
+    isPointerHolding = false;
+    moveTarget = null;
+    moveMarker = null;
+    focusGameSurface();
+
+    if (!introDone && !savedState.unlocked.includes(0)) {
+      introActive = true;
+      introTimer = 0;
+      boyfriendVisible = false;
+      boyfriend.alpha = 0;
+      player.x = 60;
+      player.y = memoryObjects[0].y + 22;
+      player.dir = 1;
+      player.facing = "side";
+      trail.length = 0;
+    } else {
+      releaseIntroCutscene();
+    }
+    updateHUD();
+  });
+
+  const resetBtn = document.getElementById("reset-btn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      closeMonthsMenu();
+      clearMiniGameTimers();
+      stopFinalLetterTypeTimer();
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      savedState.unlocked = [];
+      savedState.notesRead = [];
+      savedState.cabinOpened = false;
+      cabinAutoTriggered = false;
+      cameraLockedAfterFinalLetter = false;
+      saveState();
+      clearHeldKeys();
+      player.x = 120;
+      player.y = getPathY(120);
+      player.facing = "down";
+      player.alpha = 1;
+      boyfriend.x = 75;
+      boyfriend.y = getPathY(75);
+      boyfriendVisible = false;
+      boyfriend.alpha = 0;
+      introActive = false;
+      introTimer = 0;
+      introDone = false;
+      trail.length = 0;
+      moveTarget = null;
+      moveMarker = null;
+      fireworksActive = false;
+      fireworks = [];
+      updateHUD();
+      focusGameSurface();
+    });
+  }
+
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.close;
+      const modal = document.getElementById(targetId);
+      if (modal) modal.classList.remove("open");
+      if (targetId === "minigame-modal") clearMiniGameTimers();
+      if (targetId === "final-modal") stopFinalLetterTypeTimer();
+      if (savedState.unlocked.includes(0)) releaseIntroCutscene();
+      clearHeldKeys();
+      updateHUD();
+      focusGameSurface();
+    });
+  });
+
+  /* =====================================================================
+     ВЗАЄМОДІЯ З ОБ'ЄКТАМИ
+     ===================================================================== */
+  function findClosestInteractable(px, py, radius = 85) {
+    let best = null;
+    let bestDist = radius;
+    for (const m of memoryObjects) {
+      const d = Math.hypot(px - m.x, py - m.y);
+      if (d < bestDist) { bestDist = d; best = m; }
+    }
+    for (const n of noteObjects) {
+      const d = Math.hypot(px - n.x, py - n.y);
+      if (d < bestDist) { bestDist = d; best = n; }
+    }
+    const cd = Math.hypot(px - cabinObject.x, py - (cabinObject.y + 40));
+    if (cd < radius + 35) best = cabinObject;
+    return best;
+  }
+
+  function tryInteract() {
+    const target = findClosestInteractable(player.x, player.y, 95);
+    if (target) interactWith(target);
+  }
+
+  function interactWith(obj) {
+    if (obj.type === "note") {
+      if (!savedState.notesRead.includes(obj.id)) {
+        savedState.notesRead.push(obj.id);
+        saveState();
+      }
+      player.pose = "celebrate";
+      boyfriend.pose = "celebrate";
+      document.getElementById("note-text").textContent = obj.text;
+      document.getElementById("note-modal").classList.add("open");
+      return;
+    }
+    if (obj.type === "cabin") {
+      openFinalCabin();
+      return;
+    }
+    if (obj.type === "memory") {
+      const already = savedState.unlocked.includes(obj.id);
+      if (already || obj.data.minigame === "none") {
+        unlockAndShowMemory(obj.id);
+      } else {
+        launchMiniGame(obj.data.minigame, () => unlockAndShowMemory(obj.id));
+      }
+    }
+  }
+
+  /* =====================================================================
+     АТЛАС ФОНІВ МІНІ-ІГОР (СІТКА 2x2)
+     ===================================================================== */
+  const minigameBgState = {
+    image: null,
+    items: [null, null, null, null],
+    ready: false,
+    failed: false,
+    retriedWithoutCors: false
+  };
+
+  function trimCanvasAlpha(canvasEl, pad = 2) {
+    const w = canvasEl.width;
+    const h = canvasEl.height;
+    const ctxEl = canvasEl.getContext("2d");
+    let data;
+    try {
+      data = ctxEl.getImageData(0, 0, w, h).data;
+    } catch (_) {
+      return canvasEl;
+    }
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (data[(y * w + x) * 4 + 3] > 16) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < minX || maxY < minY) return canvasEl;
+    const sx = Math.max(0, minX - pad);
+    const sy = Math.max(0, minY - pad);
+    const sw = Math.min(w - sx, maxX - minX + 1 + pad * 2);
+    const sh = Math.min(h - sy, maxY - minY + 1 + pad * 2);
+    const out = document.createElement("canvas");
+    out.width = sw;
+    out.height = sh;
+    const octx = out.getContext("2d");
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(canvasEl, sx, sy, sw, sh, 0, 0, sw, sh);
+    return out;
+  }
+
+  function sliceMinigameBgs2x2(sourceImg) {
+    try {
+      const w = sourceImg.naturalWidth || sourceImg.width;
+      const h = sourceImg.naturalHeight || sourceImg.height;
+      if (!w || !h) return null;
+
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = w;
+      srcCanvas.height = h;
+      const sctx = srcCanvas.getContext("2d");
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(sourceImg, 0, 0, w, h);
+
+      try {
+        const imgData = sctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const total = w * h;
+        const visited = new Uint8Array(total);
+        const q = [];
+        const isDarkBg = (px) => {
+          const i = px * 4;
+          return d[i] <= 18 && d[i + 1] <= 18 && d[i + 2] <= 18;
+        };
+        const push = (x, y) => {
+          if (x < 0 || x >= w || y < 0 || y >= h) return;
+          const px = y * w + x;
+          if (visited[px]) return;
+          visited[px] = 1;
+          if (isDarkBg(px)) {
+            d[px * 4 + 3] = 0;
+            q.push(px);
+          }
+        };
+        for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+        for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+        for (let qi = 0; qi < q.length; qi++) {
+          const px = q[qi];
+          const x = px % w;
+          const y = (px - x) / w;
+          push(x - 1, y); push(x + 1, y); push(x, y - 1); push(x, y + 1);
+        }
+        sctx.putImageData(imgData, 0, 0);
+      } catch (_) {}
+
+      const halfW = Math.floor(w / 2);
+      const halfH = Math.floor(h / 2);
+      const quads = [
+        [0, 0, halfW, halfH],
+        [halfW, 0, w - halfW, halfH],
+        [0, halfH, halfW, h - halfH],
+        [halfW, halfH, w - halfW, h - halfH]
+      ];
+
+      return quads.map(([qx, qy, qw, qh]) => {
+        const qCanvas = document.createElement("canvas");
+        qCanvas.width = qw;
+        qCanvas.height = qh;
+        const qctx = qCanvas.getContext("2d");
+        qctx.imageSmoothingEnabled = false;
+        qctx.drawImage(srcCanvas, qx, qy, qw, qh, 0, 0, qw, qh);
+        const trimmed = trimCanvasAlpha(qCanvas, 0);
+        const tw = trimmed.width;
+        const th = trimmed.height;
+        const insetX = Math.floor(tw * 0.04);
+        const insetY = Math.floor(th * 0.04);
+        const cw = Math.max(1, tw - insetX * 2);
+        const ch = Math.max(1, th - insetY * 2);
+        const out = document.createElement("canvas");
+        out.width = cw;
+        out.height = ch;
+        const octx = out.getContext("2d");
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(trimmed, insetX, insetY, cw, ch, 0, 0, cw, ch);
+        return out.toDataURL("image/png");
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applyMinigameBgToSlot(slotEl, slotIdx, fallbackClass) {
+    if (!slotEl) return;
+    slotEl.classList.remove("bg-spring", "bg-night", "bg-autumn", "bg-wine");
+    if (fallbackClass) slotEl.classList.add(fallbackClass);
+
+    const url = minigameBgState.ready && !minigameBgState.failed ? minigameBgState.items[slotIdx] : "";
+    if (url) {
+      slotEl.style.backgroundImage = `url("${url}")`;
+      slotEl.style.backgroundSize = "cover";
+      slotEl.style.backgroundPosition = "center";
+      slotEl.style.backgroundRepeat = "no-repeat";
+    } else {
+      slotEl.style.backgroundImage = "";
+    }
+  }
+
+  function refreshOpenMinigameBgSlots() {
+    document.querySelectorAll(".mg-crop-bg[data-bg-slot]").forEach((el) => {
+      const idx = Number(el.dataset.bgSlot);
+      const fb = el.dataset.bgFallback || "";
+      applyMinigameBgToSlot(el, idx, fb);
+    });
+  }
+
+  function initMinigameBgSheet(url = MINIGAME_BG_SHEET_URL) {
+    if (!url) {
+      minigameBgState.failed = true;
+      refreshOpenMinigameBgSlots();
+      return;
+    }
+    const loadAttempt = (useCors) => {
+      const img = new Image();
+      minigameBgState.image = img;
+      if (useCors && !url.startsWith("data:")) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const sliced = sliceMinigameBgs2x2(img);
+        if (sliced && sliced.length === 4) {
+          minigameBgState.items = sliced;
+          minigameBgState.ready = true;
+          minigameBgState.failed = false;
+          refreshOpenMinigameBgSlots();
+        } else {
+          minigameBgState.failed = true;
+          refreshOpenMinigameBgSlots();
+        }
+      };
+      img.onerror = () => {
+        if (useCors && !minigameBgState.retriedWithoutCors && !url.startsWith("data:")) {
+          minigameBgState.retriedWithoutCors = true;
+          loadAttempt(false);
+          return;
+        }
+        minigameBgState.ready = false;
+        minigameBgState.failed = true;
+        refreshOpenMinigameBgSlots();
+      };
+      img.src = url;
+    };
+    loadAttempt(true);
+  }
+
+  /* =====================================================================
+     СПРАЙТ-ШИТ 3 ЕЛЕМЕНТІВ: СЕРЦЕ (2x2), ТОРТИК, ЯЛИНКА
+     ===================================================================== */
+  const heroSpritesState = {
+    image: null,
+    heartParts: [null, null, null, null],
+    cakeUrl: "",
+    treeUrl: "",
+    ready: false,
+    failed: false,
+    retriedWithoutCors: false
+  };
+
+  function sliceHeroSprites(sourceImg) {
+    try {
+      const w = sourceImg.naturalWidth || sourceImg.width;
+      const h = sourceImg.naturalHeight || sourceImg.height;
+      if (!w || !h) return null;
+
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = w;
+      srcCanvas.height = h;
+      const sctx = srcCanvas.getContext("2d");
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(sourceImg, 0, 0, w, h);
+
+      try {
+        const imgData = sctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const total = w * h;
+        const visited = new Uint8Array(total);
+        const q = [];
+        const isLightBg = (px) => {
+          const i = px * 4;
+          return d[i + 3] < 20 || (d[i] >= 232 && d[i + 1] >= 232 && d[i + 2] >= 232);
+        };
+        const push = (x, y) => {
+          if (x < 0 || x >= w || y < 0 || y >= h) return;
+          const px = y * w + x;
+          if (visited[px]) return;
+          visited[px] = 1;
+          if (isLightBg(px)) {
+            d[px * 4 + 3] = 0;
+            q.push(px);
+          }
+        };
+        for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+        for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+        for (let qi = 0; qi < q.length; qi++) {
+          const px = q[qi];
+          const x = px % w;
+          const y = (px - x) / w;
+          push(x - 1, y); push(x + 1, y); push(x, y - 1); push(x, y + 1);
+        }
+        sctx.putImageData(imgData, 0, 0);
+      } catch (_) {}
+
+      const cellW = w / 3;
+      const cutCell = (idx, yStartRatio, yEndRatio) => {
+        const sx = Math.floor(idx * cellW + cellW * 0.02);
+        const sw = Math.max(1, Math.floor(cellW * 0.96));
+        const sy = Math.floor(h * yStartRatio);
+        const sh = Math.max(1, Math.floor(h * (yEndRatio - yStartRatio)));
+        const c = document.createElement("canvas");
+        c.width = sw;
+        c.height = sh;
+        const cctx = c.getContext("2d");
+        cctx.imageSmoothingEnabled = false;
+        cctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+        return trimCanvasAlpha(c, 3);
+      };
+
+      const heartCanvas = cutCell(0, 0.04, 0.96);
+      const cakeCanvas = cutCell(1, 0.04, 0.98);
+      const treeCanvas = cutCell(2, 0.01, 0.99);
+
+      const hw = heartCanvas.width;
+      const hh = heartCanvas.height;
+      const halfW = Math.floor(hw / 2);
+      const halfH = Math.floor(hh / 2);
+      const quadrants = [
+        [0, 0, halfW, halfH],
+        [halfW, 0, hw - halfW, halfH],
+        [0, halfH, halfW, hh - halfH],
+        [halfW, halfH, hw - halfW, hh - halfH]
+      ];
+      const heartParts = quadrants.map(([qx, qy, qw, qh]) => {
+        const pc = document.createElement("canvas");
+        pc.width = Math.max(1, qw);
+        pc.height = Math.max(1, qh);
+        const pctx = pc.getContext("2d");
+        pctx.imageSmoothingEnabled = false;
+        pctx.drawImage(heartCanvas, qx, qy, qw, qh, 0, 0, pc.width, pc.height);
+        return pc.toDataURL("image/png");
+      });
+
+      return {
+        heartParts,
+        cakeUrl: cakeCanvas.toDataURL("image/png"),
+        treeUrl: treeCanvas.toDataURL("image/png")
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function initHeroSpritesSheet(url = HERO_SPRITES_SHEET_URL) {
+    if (!url) {
+      heroSpritesState.failed = true;
+      return;
+    }
+    const loadAttempt = (useCors) => {
+      const img = new Image();
+      heroSpritesState.image = img;
+      if (useCors && !url.startsWith("data:")) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const sliced = sliceHeroSprites(img);
+        if (sliced) {
+          heroSpritesState.heartParts = sliced.heartParts;
+          heroSpritesState.cakeUrl = sliced.cakeUrl;
+          heroSpritesState.treeUrl = sliced.treeUrl;
+          heroSpritesState.ready = true;
+          heroSpritesState.failed = false;
+        } else {
+          heroSpritesState.failed = true;
+        }
+      };
+      img.onerror = () => {
+        if (useCors && !heroSpritesState.retriedWithoutCors && !url.startsWith("data:")) {
+          heroSpritesState.retriedWithoutCors = true;
+          loadAttempt(false);
+          return;
+        }
+        heroSpritesState.ready = false;
+        heroSpritesState.failed = true;
+      };
+      img.src = url;
+    };
+    loadAttempt(true);
+  }
+
+  /* =====================================================================
+     СПРАЙТ-ШИТ 4x3 (12 ЕЛЕМЕНТІВ) ДЛЯ МІНІ-ІГОР
+     ===================================================================== */
+  const minigamePropsState = {
+    image: null,
+    items: new Array(12).fill(""),
+    ready: false,
+    failed: false,
+    retriedWithoutCors: false
+  };
+
+  function sliceMinigameProps4x3(sourceImg) {
+    try {
+      const w = sourceImg.naturalWidth || sourceImg.width;
+      const h = sourceImg.naturalHeight || sourceImg.height;
+      if (!w || !h) return null;
+
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = w;
+      srcCanvas.height = h;
+      const sctx = srcCanvas.getContext("2d");
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(sourceImg, 0, 0, w, h);
+
+      try {
+        const imgData = sctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const total = w * h;
+        const visited = new Uint8Array(total);
+        const q = [];
+        const isLightBg = (px) => {
+          const i = px * 4;
+          return d[i + 3] < 20 || (d[i] >= 232 && d[i + 1] >= 232 && d[i + 2] >= 232);
+        };
+        const push = (x, y) => {
+          if (x < 0 || x >= w || y < 0 || y >= h) return;
+          const px = y * w + x;
+          if (visited[px]) return;
+          visited[px] = 1;
+          if (isLightBg(px)) {
+            d[px * 4 + 3] = 0;
+            q.push(px);
+          }
+        };
+        for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+        for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+        for (let qi = 0; qi < q.length; qi++) {
+          const px = q[qi];
+          const x = px % w;
+          const y = (px - x) / w;
+          push(x - 1, y); push(x + 1, y); push(x, y - 1); push(x, y + 1);
+        }
+        sctx.putImageData(imgData, 0, 0);
+      } catch (_) {}
+
+      const cols = 4;
+      const rows = 3;
+      const cellW = w / cols;
+      const cellH = h / rows;
+      const urls = [];
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const sx = Math.max(0, Math.floor(c * cellW + cellW * 0.04));
+          const sy = Math.max(0, Math.floor(r * cellH + cellH * 0.04));
+          const sw = Math.max(1, Math.min(w - sx, Math.ceil(cellW * 0.92)));
+          const sh = Math.max(1, Math.min(h - sy, Math.ceil(cellH * 0.92)));
+          const cellCanvas = document.createElement("canvas");
+          cellCanvas.width = sw;
+          cellCanvas.height = sh;
+          const cctx = cellCanvas.getContext("2d");
+          cctx.imageSmoothingEnabled = false;
+          cctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+          const trimmed = trimCanvasAlpha(cellCanvas, 2);
+          urls.push(trimmed.toDataURL("image/png"));
+        }
+      }
+      return urls;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function initMinigamePropsSheet(url = MINIGAME_PROPS_SHEET_URL) {
+    if (!url) {
+      minigamePropsState.failed = true;
+      return;
+    }
+    const loadAttempt = (useCors) => {
+      const img = new Image();
+      minigamePropsState.image = img;
+      if (useCors && !url.startsWith("data:")) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const sliced = sliceMinigameProps4x3(img);
+        if (sliced && sliced.length === 12) {
+          minigamePropsState.items = sliced;
+          minigamePropsState.ready = true;
+          minigamePropsState.failed = false;
+        } else {
+          minigamePropsState.failed = true;
+        }
+      };
+      img.onerror = () => {
+        if (useCors && !minigamePropsState.retriedWithoutCors && !url.startsWith("data:")) {
+          minigamePropsState.retriedWithoutCors = true;
+          loadAttempt(false);
+          return;
+        }
+        minigamePropsState.ready = false;
+        minigamePropsState.failed = true;
+      };
+      img.src = url;
+    };
+    loadAttempt(true);
+  }
+
+  function createPropElement(index1Based, fallbackEmoji, className = "mg-spawn-sprite", alt = "") {
+    const idx = index1Based - 1;
+    const url = minigamePropsState.ready && !minigamePropsState.failed ? minigamePropsState.items[idx] : "";
+    if (url) {
+      const img = document.createElement("img");
+      img.className = className;
+      img.src = url;
+      img.alt = alt || fallbackEmoji;
+      return img;
+    }
+    const span = document.createElement("span");
+    span.textContent = fallbackEmoji;
+    return span;
+  }
+
+  /* =====================================================================
+     СПРАЙТ-ШИТ СВІЧОК 1x2 (НЕЗАПАЛЕНА / ЗАПАЛЕНА)
+     ===================================================================== */
+  const birthdayCandleState = {
+    image: null,
+    offUrl: "",
+    onUrl: "",
+    ready: false,
+    failed: false,
+    retriedWithoutCors: false
+  };
+
+  function sliceBirthdayCandles1x2(sourceImg) {
+    try {
+      const w = sourceImg.naturalWidth || sourceImg.width;
+      const h = sourceImg.naturalHeight || sourceImg.height;
+      if (!w || !h) return null;
+
+      const halfW = Math.floor(w / 2);
+      const cutHalf = (startX, endX) => {
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, endX - startX);
+        c.height = h;
+        const cctx = c.getContext("2d");
+        cctx.imageSmoothingEnabled = false;
+        cctx.drawImage(sourceImg, startX, 0, c.width, h, 0, 0, c.width, h);
+        return c.toDataURL("image/png");
+      };
+
+      return {
+        offUrl: cutHalf(0, halfW),
+        onUrl: cutHalf(halfW, w)
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function initBirthdayCandlesSheet(url = BIRTHDAY_CANDLE_SHEET_URL) {
+    if (!url) {
+      birthdayCandleState.failed = true;
+      return;
+    }
+    const loadAttempt = (useCors) => {
+      const img = new Image();
+      birthdayCandleState.image = img;
+      if (useCors && !url.startsWith("data:")) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const sliced = sliceBirthdayCandles1x2(img);
+        if (sliced && sliced.offUrl && sliced.onUrl) {
+          birthdayCandleState.offUrl = sliced.offUrl;
+          birthdayCandleState.onUrl = sliced.onUrl;
+          birthdayCandleState.ready = true;
+          birthdayCandleState.failed = false;
+        } else {
+          birthdayCandleState.failed = true;
+        }
+      };
+      img.onerror = () => {
+        if (useCors && !birthdayCandleState.retriedWithoutCors && !url.startsWith("data:")) {
+          birthdayCandleState.retriedWithoutCors = true;
+          loadAttempt(false);
+          return;
+        }
+        birthdayCandleState.ready = false;
+        birthdayCandleState.failed = true;
+      };
+      img.src = url;
+    };
+    loadAttempt(true);
+  }
+
+  /* =====================================================================
+     12 МІНІ-ІГОР
+     ===================================================================== */
+  let activeCatchTimer = null;
+  let activeItemIntervals = [];
+  let activeFallingRaf = null;
+  let fallingItems = [];
+
+  function clearMiniGameTimers() {
+    if (activeCatchTimer) { clearInterval(activeCatchTimer); activeCatchTimer = null; }
+    activeItemIntervals.forEach((id) => clearInterval(id));
+    activeItemIntervals = [];
+    if (activeFallingRaf) { cancelAnimationFrame(activeFallingRaf); activeFallingRaf = null; }
+    fallingItems.forEach((item) => { if (item.el && item.el.parentNode) item.el.remove(); });
+    fallingItems = [];
+  }
+
+  function startFallingItemsLoop(modal, speedPxPerSec) {
+    if (activeFallingRaf) cancelAnimationFrame(activeFallingRaf);
+    let prev = performance.now();
+    const tick = (now) => {
+      if (!modal.classList.contains("open")) {
+        clearMiniGameTimers();
+        return;
+      }
+      const dt = Math.min((now - prev) / 1000, 0.05);
+      prev = now;
+      const nextItems = [];
+      for (const item of fallingItems) {
+        item.yPct += speedPxPerSec * dt;
+        if (item.yPct > 112) {
+          if (item.el && item.el.parentNode) item.el.remove();
+        } else {
+          item.el.style.top = item.yPct + "%";
+          nextItems.push(item);
+        }
+      }
+      fallingItems = nextItems;
+      activeFallingRaf = requestAnimationFrame(tick);
+    };
+    activeFallingRaf = requestAnimationFrame(tick);
+  }
+
+  function renderCandleVisual(btn, isLit) {
+    const sheetUrl = birthdayCandleState.ready && !birthdayCandleState.failed
+      ? (isLit ? birthdayCandleState.onUrl : birthdayCandleState.offUrl)
+      : "";
+    const customUrl = isLit
+      ? (BIRTHDAY_CANDLE_ON_URL.trim() || sheetUrl)
+      : (BIRTHDAY_CANDLE_OFF_URL.trim() || sheetUrl);
+    if (customUrl) {
+      btn.innerHTML = `<img class="candle-sprite-img" src="${customUrl}" alt="${isLit ? "Запалена свічка" : "Незапалена свічка"}" />`;
+    } else {
+      btn.innerHTML = isLit
+        ? `<svg viewBox="0 0 24 44" width="26" height="44"><rect x="8" y="18" width="8" height="24" rx="3" fill="#e63946"/><path d="M12 2 C16 8 17 12 12 17 C7 12 8 8 12 2 Z" fill="#ffd166"/></svg>`
+        : `<svg viewBox="0 0 24 44" width="26" height="44"><rect x="8" y="18" width="8" height="24" rx="3" fill="#e63946"/><rect x="11" y="12" width="2" height="6" fill="#3d2b1f"/></svg>`;
+    }
+  }
+
+  function launchMiniGame(type, onWin) {
+    clearMiniGameTimers();
+    const modal = document.getElementById("minigame-modal");
+    const title = document.getElementById("mg-title");
+    const sub = document.getElementById("mg-subtitle");
+    const body = document.getElementById("mg-body");
+    body.innerHTML = "";
+
+    const win = () => {
+      clearMiniGameTimers();
+      modal.classList.remove("open");
+      setTimeout(onWin, 160);
+    };
+
+    const appendSkipBtn = () => {
+      const skip = document.createElement("button");
+      skip.type = "button";
+      skip.className = "skip-mg-btn";
+      skip.textContent = "Пропустити →";
+      skip.addEventListener("click", win);
+      body.appendChild(skip);
+    };
+
+    if (type === "slide_unlock") {
+      title.textContent = "Розблокуй екран";
+      sub.textContent = "Проведи повзунок праворуч, щоб відкрити Січень";
+      body.innerHTML = `
+        <div class="iphone-lock">
+          <div class="lock-time">1:36</div>
+          <div class="lock-date">27 січня</div>
+          <div class="slide-track" id="slide-track">
+            <span class="slide-label">Свайпни, щоб розблокувати</span>
+            <div class="slide-knob" id="slide-knob">›</div>
+          </div>
+        </div>
+      `;
+      const track = body.querySelector("#slide-track");
+      const knob = body.querySelector("#slide-knob");
+      let dragging = false, startX = 0, currentX = 0;
+      const onMove = (e) => {
+        if (!dragging) return;
+        const maxX = Math.max(100, track.clientWidth - 52);
+        currentX = Math.max(0, Math.min(maxX, e.clientX - startX));
+        knob.style.transform = `translateX(${currentX}px)`;
+        if (currentX >= maxX - 8) { dragging = false; win(); }
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        currentX = 0;
+        knob.style.transition = "transform 0.2s";
+        knob.style.transform = "translateX(0px)";
+        setTimeout(() => { knob.style.transition = ""; }, 210);
+      };
+      knob.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX - currentX;
+        try { knob.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      knob.addEventListener("pointermove", onMove);
+      knob.addEventListener("pointerup", onUp);
+      knob.addEventListener("pointercancel", onUp);
+    } else if (type === "heart_puzzle") {
+      title.textContent = "💝 Збери валентинку";
+      sub.textContent = "Натискай на 4 шматочки серця, щоб повернути їх у правильне положення";
+      const grid = document.createElement("div");
+      grid.className = "heart-puzzle-grid";
+      const fallbackSvgs = [
+        `<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M100 100 L100 28 C100 5 60 5 35 28 C5 55 15 90 45 100 Z" fill="#ff4d79"/></svg>`,
+        `<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M0 100 L0 28 C0 5 40 5 65 28 C95 55 85 90 55 100 Z" fill="#ff4d79"/></svg>`,
+        `<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M100 0 L45 0 C65 35 85 65 100 85 Z" fill="#ff7aa2"/></svg>`,
+        `<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M0 0 L55 0 C35 35 15 65 0 85 Z" fill="#ff7aa2"/></svg>`
+      ];
+      const rotations = [90, 180, 270, 90];
+      const useSpriteParts = heroSpritesState.ready && !heroSpritesState.failed && heroSpritesState.heartParts.every(Boolean);
+
+      for (let idx = 0; idx < 4; idx++) {
+        const piece = document.createElement("div");
+        piece.className = "heart-piece";
+        const inner = document.createElement("div");
+        inner.className = "heart-piece-inner";
+        if (useSpriteParts) {
+          const img = document.createElement("img");
+          img.src = heroSpritesState.heartParts[idx];
+          img.alt = `Частина серця ${idx + 1}`;
+          inner.appendChild(img);
+        } else {
+          inner.innerHTML = fallbackSvgs[idx];
+        }
+        piece.appendChild(inner);
+        piece.style.transform = `rotate(${rotations[idx]}deg)`;
+        piece.addEventListener("click", () => {
+          rotations[idx] = (rotations[idx] + 90) % 360;
+          piece.style.transform = `rotate(${rotations[idx]}deg)`;
+          if (rotations.every((r) => r === 0)) {
+            grid.classList.add("complete");
+            setTimeout(win, 450);
+          }
+        });
+        grid.appendChild(piece);
+      }
+      body.appendChild(grid);
+    } else if (type === "melt_snow") {
+      title.textContent = "Розтопи сніг";
+      sub.textContent = "Клікай або води пальцем по екрану, поки сніг не зійде повністю";
+      const pctEl = document.createElement("div");
+      pctEl.className = "mg-counter";
+      pctEl.textContent = "Розтоплено: 0%";
+      body.appendChild(pctEl);
+
+      const box = document.createElement("div");
+      box.className = "scratch-container";
+      const bg = document.createElement("div");
+      bg.className = "mg-crop-bg";
+      bg.dataset.bgSlot = "0";
+      bg.dataset.bgFallback = "bg-spring";
+      applyMinigameBgToSlot(bg, 0, "bg-spring");
+      box.appendChild(bg);
+      const sc = document.createElement("canvas");
+      sc.id = "scratchCanvas";
+      sc.width = 320;
+      sc.height = 240;
+      box.appendChild(sc);
+      body.appendChild(box);
+
+      const sctx = sc.getContext("2d");
+      sctx.fillStyle = "#e2eef9";
+      sctx.fillRect(0, 0, 320, 240);
+      let drawing = false, strokes = 0, won = false;
+      const melt = (clientX, clientY) => {
+        if (won) return;
+        const r = sc.getBoundingClientRect();
+        const x = (clientX - r.left) * (320 / r.width);
+        const y = (clientY - r.top) * (240 / r.height);
+        sctx.globalCompositeOperation = "destination-out";
+        sctx.beginPath();
+        sctx.arc(x, y, 30, 0, Math.PI * 2);
+        sctx.fill();
+        strokes++;
+        if (strokes % 2 === 0) {
+          const data = sctx.getImageData(0, 0, 320, 240).data;
+          let transparent = 0;
+          let sampled = 0;
+          for (let i = 3; i < data.length; i += 16) {
+            sampled++;
+            if (data[i] < 128) transparent++;
+          }
+          const pct = Math.min(100, Math.round((transparent / Math.max(1, sampled)) * 100));
+          pctEl.textContent = `Розтоплено: ${pct}%`;
+          if (pct >= 96) {
+            won = true;
+            pctEl.textContent = "Розтоплено: 100%";
+            sctx.clearRect(0, 0, 320, 240);
+            setTimeout(win, 240);
+          }
+        }
+      };
+      sc.addEventListener("pointerdown", (e) => { drawing = true; strokes = 0; melt(e.clientX, e.clientY); });
+      sc.addEventListener("pointermove", (e) => { if (drawing) melt(e.clientX, e.clientY); });
+      sc.addEventListener("pointerup", () => { drawing = false; });
+      sc.addEventListener("pointercancel", () => { drawing = false; });
+    } else if (type === "pick_flowers") {
+      title.textContent = "Збираємо квіти";
+      sub.textContent = "Натискай на квіти (8 штук)";
+      const countEl = document.createElement("div");
+      countEl.className = "mg-counter";
+      countEl.textContent = "Зібрано: 0 / 8";
+      body.appendChild(countEl);
+      const stage = document.createElement("div");
+      stage.className = "mg-stage stage-meadow";
+      const bg = document.createElement("div");
+      bg.className = "mg-crop-bg";
+      bg.dataset.bgSlot = "0";
+      bg.dataset.bgFallback = "bg-spring";
+      applyMinigameBgToSlot(bg, 0, "bg-spring");
+      stage.appendChild(bg);
+      body.appendChild(stage);
+      let collected = 0;
+      const flowerSprites = [
+        { idx: 1, emoji: "🌷", alt: "Тюльпан" },
+        { idx: 2, emoji: "🌼", alt: "Ромашка" }
+      ];
+      const spawnFlower = () => {
+        if (!modal.classList.contains("open") || collected >= 8) return;
+        const f = document.createElement("div");
+        f.className = "mg-spawn-item";
+        const spec = flowerSprites[Math.floor(Math.random() * flowerSprites.length)];
+        f.appendChild(createPropElement(spec.idx, spec.emoji, "mg-spawn-sprite", spec.alt));
+        f.style.left = (14 + Math.random() * 72) + "%";
+        f.style.top = (18 + Math.random() * 64) + "%";
+        stage.appendChild(f);
+        f.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          f.remove();
+          collected++;
+          countEl.textContent = `Зібрано: ${collected} / 8`;
+          if (collected >= 8) setTimeout(win, 240);
+        });
+        setTimeout(() => { if (f.parentNode) f.remove(); }, 2200);
+      };
+      spawnFlower(); spawnFlower(); spawnFlower();
+      activeCatchTimer = setInterval(spawnFlower, 680);
+    } else if (type === "session_checklist") {
+      title.textContent = "Закриваємо сесію";
+      sub.textContent = "Постав галочки біля всіх предметів";
+      const subjects = ["Історія", "Вища математика", "Філософія", "Англійська мова", "Практика"];
+      const done = new Array(subjects.length).fill(false);
+      const list = document.createElement("div");
+      list.className = "checklist-box";
+      subjects.forEach((subj, idx) => {
+        const item = document.createElement("div");
+        item.className = "check-item";
+        item.innerHTML = `<span class="chk-icon">⬜</span><span>${subj}</span>`;
+        item.addEventListener("click", () => {
+          if (done[idx]) return;
+          done[idx] = true;
+          item.classList.add("done");
+          item.querySelector(".chk-icon").textContent = "✅";
+          if (done.every(Boolean)) {
+            const dip = document.createElement("div");
+            dip.className = "diploma-banner";
+            dip.innerHTML = "🎓 ДИПЛОМ ВІДМІННИКІВ!";
+            body.appendChild(dip);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "primary-btn";
+            btn.textContent = "Отримати спогад 💖";
+            btn.addEventListener("click", win);
+            body.appendChild(btn);
+          }
+        });
+        list.appendChild(item);
+      });
+      body.appendChild(list);
+    } else if (type === "birthday_cake") {
+      title.textContent = "🎂 День народження";
+      sub.textContent = "Запали 5 свічок на торті та загадай бажання";
+      const countEl = document.createElement("div");
+      countEl.className = "mg-counter";
+      countEl.textContent = "Свічок запалено: 0 / 5";
+      body.appendChild(countEl);
+
+      const stage = document.createElement("div");
+      stage.className = "birthday-stage";
+
+      const assembly = document.createElement("div");
+      assembly.className = "birthday-cake-assembly";
+
+      const candlesRow = document.createElement("div");
+      candlesRow.className = "candles-row";
+
+      let litCount = 0;
+      const buttons = [];
+
+      for (let i = 0; i < 5; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "candle-btn";
+        renderCandleVisual(btn, false);
+        btn.addEventListener("click", () => {
+          if (btn.classList.contains("lit")) return;
+          btn.classList.add("lit");
+          renderCandleVisual(btn, true);
+          litCount++;
+          countEl.textContent = `Свічок запалено: ${litCount} / 5`;
+          if (litCount >= 5) {
+            stage.classList.add("all-lit");
+            setTimeout(win, 450);
+          }
+        });
+        candlesRow.appendChild(btn);
+        buttons.push(btn);
+      }
+
+      assembly.appendChild(candlesRow);
+
+      if (heroSpritesState.ready && !heroSpritesState.failed && heroSpritesState.cakeUrl) {
+        const cakeImg = document.createElement("img");
+        cakeImg.className = "birthday-cake-img";
+        cakeImg.src = heroSpritesState.cakeUrl;
+        cakeImg.alt = "Святковий торт";
+        assembly.appendChild(cakeImg);
+      } else {
+        const fb = document.createElement("div");
+        fb.style.fontSize = "84px";
+        fb.textContent = "🎂";
+        assembly.appendChild(fb);
+      }
+
+      stage.appendChild(assembly);
+
+      if (!birthdayCandleState.ready && BIRTHDAY_CANDLE_SHEET_URL) {
+        const waitSheet = setInterval(() => {
+          if (!modal.classList.contains("open")) { clearInterval(waitSheet); return; }
+          if (birthdayCandleState.ready) {
+            clearInterval(waitSheet);
+            buttons.forEach((b) => renderCandleVisual(b, b.classList.contains("lit")));
+          }
+        }, 120);
+        activeItemIntervals.push(waitSheet);
+      }
+
+      body.appendChild(stage);
+    } else if (type === "sand_treasure") {
+      title.textContent = "Скарби в піску";
+      sub.textContent = "Знайди 3 скарби";
+      const status = document.createElement("div");
+      status.className = "mg-counter"; status.textContent = "Знайдено: 0 / 3";
+      body.appendChild(status);
+      const grid = document.createElement("div");
+      grid.className = "sand-grid";
+      const treasures = [
+        { idx: 3, emoji: "🐚", alt: "Мушля з перлиною" },
+        { idx: 4, emoji: "🍾", alt: "Пляшка із запискою" },
+        { idx: 5, emoji: "🕶️", alt: "Окуляри" }
+      ];
+      const items = [
+        treasures[0], treasures[1], treasures[2],
+        null, null, null, null, null, null
+      ].sort(() => Math.random() - 0.5);
+      let found = 0;
+      items.forEach((treasure) => {
+        const cell = document.createElement("div");
+        cell.className = "sand-cell"; cell.textContent = "";
+        cell.addEventListener("click", () => {
+          if (cell.classList.contains("dug") || cell.classList.contains("found")) return;
+          if (treasure) {
+            cell.classList.add("found");
+            cell.innerHTML = "";
+            cell.appendChild(createPropElement(treasure.idx, treasure.emoji, "mg-spawn-sprite", treasure.alt));
+            found++;
+            status.textContent = `Знайдено: ${found} / 3`;
+            if (found >= 3) setTimeout(win, 400);
+          } else { cell.classList.add("dug"); cell.textContent = "·"; }
+        });
+        grid.appendChild(cell);
+      });
+      body.appendChild(grid);
+    } else if (type === "catch_stars") {
+      title.textContent = "Зорепад бажань";
+      sub.textContent = "Злови 6 зірок";
+      const countEl = document.createElement("div");
+      countEl.className = "mg-counter"; countEl.textContent = "Бажань зловлено: 0 / 6";
+      body.appendChild(countEl);
+      const stage = document.createElement("div");
+      stage.className = "mg-stage stage-night";
+      const bg = document.createElement("div");
+      bg.className = "mg-crop-bg";
+      bg.dataset.bgSlot = "1";
+      bg.dataset.bgFallback = "bg-night";
+      applyMinigameBgToSlot(bg, 1, "bg-night");
+      stage.appendChild(bg);
+      body.appendChild(stage);
+      let caught = 0;
+      const spawnStar = () => {
+        if (!modal.classList.contains("open") || caught >= 6) return;
+        const st = document.createElement("div");
+        st.className = "mg-spawn-item";
+        st.appendChild(createPropElement(6, "⭐", "mg-spawn-sprite", "Падаюча зірка"));
+        const x = 14 + Math.random() * 72;
+        const entry = { el: st, yPct: -8 };
+        st.style.left = x + "%";
+        st.style.top = entry.yPct + "%";
+        stage.appendChild(st);
+        fallingItems.push(entry);
+        st.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          fallingItems = fallingItems.filter((it) => it !== entry);
+          st.remove();
+          caught++;
+          countEl.textContent = `Бажань зловлено: ${caught} / 6`;
+          if (caught >= 6) setTimeout(win, 240);
+        });
+      };
+      spawnStar();
+      startFallingItemsLoop(modal, 92);
+      activeCatchTimer = setInterval(spawnStar, 700);
+    } else if (type === "schedule_builder") {
+      title.textContent = "Збираємо розклад";
+      sub.textContent = "Розстав 4 пари на Пн–Чт";
+      const days = ["Пн", "Вт", "Ср", "Чт"];
+      const classes = ["💻 Інформатика", "📐 Алгебра", "☕ Кава", "🎨 Дизайн"];
+      let nextSlot = 0;
+      const grid = document.createElement("div");
+      grid.className = "schedule-grid";
+      const slots = days.map((d) => {
+        const s = document.createElement("div");
+        s.className = "day-slot"; s.innerHTML = `<b>${d}</b><span>—</span>`;
+        grid.appendChild(s); return s;
+      });
+      body.appendChild(grid);
+      const pool = document.createElement("div"); pool.className = "flavor-row";
+      classes.forEach((cls) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "flavor-btn"; btn.textContent = cls;
+        btn.addEventListener("click", () => {
+          if (btn.disabled || nextSlot >= slots.length) return;
+          btn.disabled = true; btn.style.opacity = "0.4";
+          slots[nextSlot].classList.add("filled");
+          slots[nextSlot].innerHTML = `<b>${days[nextSlot]}</b><span>${cls}</span>`;
+          nextSlot++;
+          if (nextSlot >= slots.length) setTimeout(win, 400);
+        });
+        pool.appendChild(btn);
+      });
+      body.appendChild(pool);
+    } else if (type === "gather_leaves") {
+      title.textContent = "Збираємо листя";
+      sub.textContent = "Збери 8 листочків";
+      const countEl = document.createElement("div");
+      countEl.className = "mg-counter"; countEl.textContent = "У кошику: 0 / 8";
+      body.appendChild(countEl);
+      const stage = document.createElement("div");
+      stage.className = "mg-stage stage-autumn";
+      const bg = document.createElement("div");
+      bg.className = "mg-crop-bg";
+      bg.dataset.bgSlot = "2";
+      bg.dataset.bgFallback = "bg-autumn";
+      applyMinigameBgToSlot(bg, 2, "bg-autumn");
+      stage.appendChild(bg);
+      body.appendChild(stage);
+      let gathered = 0;
+      const leafSprites = [
+        { idx: 7, emoji: "🍁", alt: "Кленовий лист" },
+        { idx: 8, emoji: "🍂", alt: "Дубовий лист" }
+      ];
+      const spawnLeaf = () => {
+        if (!modal.classList.contains("open") || gathered >= 8) return;
+        const lf = document.createElement("div");
+        lf.className = "mg-spawn-item";
+        const spec = leafSprites[Math.floor(Math.random() * leafSprites.length)];
+        lf.appendChild(createPropElement(spec.idx, spec.emoji, "mg-spawn-sprite", spec.alt));
+        const x = 14 + Math.random() * 72;
+        const entry = { el: lf, yPct: -8 };
+        lf.style.left = x + "%";
+        lf.style.top = entry.yPct + "%";
+        stage.appendChild(lf);
+        fallingItems.push(entry);
+        lf.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          fallingItems = fallingItems.filter((it) => it !== entry);
+          lf.remove();
+          gathered++;
+          countEl.textContent = `У кошику: ${gathered} / 8`;
+          if (gathered >= 8) setTimeout(win, 240);
+        });
+      };
+      spawnLeaf(); spawnLeaf();
+      startFallingItemsLoop(modal, 64);
+      activeCatchTimer = setInterval(spawnLeaf, 650);
+    } else if (type === "mulled_wine") {
+      title.textContent = "Глінтвейн та плед";
+      sub.textContent = "Додай 4 інгредієнти";
+      const mug = document.createElement("div"); mug.className = "mug-stage";
+      const wineBg = document.createElement("div");
+      wineBg.className = "mg-crop-bg";
+      wineBg.style.cssText = "position:relative; width:168px; height:148px; border-radius:14px; border:2px solid var(--panel-border);";
+      wineBg.dataset.bgSlot = "3";
+      wineBg.dataset.bgFallback = "bg-wine";
+      applyMinigameBgToSlot(wineBg, 3, "bg-wine");
+      mug.appendChild(wineBg);
+      body.appendChild(mug);
+      const ings = ["Вино", "Апельсин", "Кориця", "Мед"];
+      let addedCount = 0;
+      const grid = document.createElement("div"); grid.className = "ing-grid";
+      const blanketBtn = document.createElement("button");
+      blanketBtn.type = "button"; blanketBtn.className = "primary-btn";
+      blanketBtn.textContent = "Закутатись в плед"; blanketBtn.style.display = "none";
+      blanketBtn.addEventListener("click", win);
+      ings.forEach((name) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "ing-btn"; b.textContent = name;
+        b.addEventListener("click", () => {
+          if (b.classList.contains("added")) return;
+          b.classList.add("added"); b.textContent = name; addedCount++;
+          if (addedCount >= ings.length) blanketBtn.style.display = "inline-block";
+        });
+        grid.appendChild(b);
+      });
+      body.appendChild(grid); body.appendChild(blanketBtn);
+    } else if (type === "decorate_tree") {
+      title.textContent = "Прикрашаємо ялинку";
+      sub.textContent = "Повісь 5 іграшок";
+      const countEl = document.createElement("div");
+      countEl.className = "mg-counter"; countEl.textContent = "Прикрас: 0 / 5";
+      body.appendChild(countEl);
+      const stage = document.createElement("div"); stage.className = "tree-stage";
+      if (heroSpritesState.ready && !heroSpritesState.failed && heroSpritesState.treeUrl) {
+        const treeImg = document.createElement("img");
+        treeImg.className = "tree-sprite-img";
+        treeImg.src = heroSpritesState.treeUrl;
+        treeImg.alt = "Святкова ялинка";
+        stage.appendChild(treeImg);
+      } else {
+        stage.innerHTML = `<svg viewBox="0 0 220 215" width="220" height="215"><rect x="96" y="176" width="28" height="32" fill="#6b3e26" rx="4"/><polygon points="110,18 42,102 178,102" fill="#2d6a4f"/><polygon points="110,58 28,142 192,142" fill="#245c44"/><polygon points="110,98 14,182 206,182" fill="#1b4332"/></svg>`;
+      }
+      const spots = [
+        { x: 120, y: 18, idx: 10, icon: "⭐", alt: "Верхівка ялинки" },
+        { x: 96, y: 98, idx: 9, icon: "🔴", alt: "Червона кулька" },
+        { x: 146, y: 118, idx: 11, icon: "🔵", alt: "Синя кулька" },
+        { x: 78, y: 180, idx: 12, icon: "🎀", alt: "Бантик" },
+        { x: 162, y: 202, idx: 9, icon: "🔴", alt: "Червона кулька" }
+      ];
+      let hung = 0;
+      spots.forEach((sp) => {
+        const o = document.createElement("div"); o.className = "tree-ornament";
+        o.style.left = sp.x + "px"; o.style.top = sp.y + "px"; o.textContent = "+";
+        o.addEventListener("click", () => {
+          if (o.classList.contains("hung")) return;
+          o.classList.add("hung");
+          o.innerHTML = "";
+          o.appendChild(createPropElement(sp.idx, sp.icon, "tree-ornament-img", sp.alt));
+          hung++;
+          countEl.textContent = `Прикрас: ${hung} / 5`;
+          if (hung >= 5) setTimeout(win, 500);
+        });
+        stage.appendChild(o);
+      });
+      body.appendChild(stage);
+    }
+
+    appendSkipBtn();
+    modal.classList.add("open");
+  }
+
+  /* =====================================================================
+     ФІНАЛЬНИЙ БУДИНОЧОК ТА ТАЙМЕР
+     ===================================================================== */
+  let countdownTimer = null;
+  let finalLetterTypeTimer = null;
+
+  function stopFinalLetterTypeTimer() {
+    if (finalLetterTypeTimer) {
+      clearInterval(finalLetterTypeTimer);
+      finalLetterTypeTimer = null;
+    }
+  }
+
+  function openFinalCabin() {
+    fireworksActive = true;
+    spawnFirework(cabinObject.x - 60, cabinObject.y - 90);
+    spawnFirework(cabinObject.x + 60, cabinObject.y - 110);
+
+    const modal = document.getElementById("final-modal");
+    const lockView = document.getElementById("final-lock-view");
+    const letterView = document.getElementById("final-letter-view");
+    const targetTime = new Date(UNLOCK_DATE).getTime();
+    const now = Date.now();
+
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    stopFinalLetterTypeTimer();
+
+    if (ENABLE_LOCK && now < targetTime) {
+      lockView.style.display = "block";
+      letterView.style.display = "none";
+      const updateCountdown = () => {
+        const diff = Math.max(0, targetTime - Date.now());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        document.getElementById("countdown-display").textContent =
+          `${String(d).padStart(2, "0")}д : ${String(h).padStart(2, "0")}г : ${String(m).padStart(2, "0")}хв : ${String(s).padStart(2, "0")}с`;
+        if (diff <= 0) {
+          clearInterval(countdownTimer);
+          openFinalCabin();
+        }
+      };
+      updateCountdown();
+      countdownTimer = setInterval(updateCountdown, 1000);
+    } else {
+      lockView.style.display = "none";
+      letterView.style.display = "block";
+      const textEl = document.getElementById("final-letter-text");
+      textEl.textContent = "";
+      let idx = 0;
+      finalLetterTypeTimer = setInterval(() => {
+        if (!modal.classList.contains("open")) { stopFinalLetterTypeTimer(); return; }
+        textEl.textContent += FINAL_LETTER[idx] || "";
+        idx++;
+        if (idx >= FINAL_LETTER.length) stopFinalLetterTypeTimer();
+      }, 22);
+
+      if (!savedState.cabinOpened) {
+        savedState.cabinOpened = true;
+        saveState();
+      }
+      cameraLockedAfterFinalLetter = true;
+      moveTarget = null;
+      moveMarker = null;
+      isPointerHolding = false;
+      clearHeldKeys();
+    }
+
+    modal.classList.add("open");
+  }
+
+  /* =====================================================================
+     СПРАЙТ-ШИТ ДІВЧИНИ (14 ЕЛЕМЕНТІВ: 5 + 5 + 4) — НЕ ЗМІНЕНО
+     ===================================================================== */
+  const GIRL_SHEET_EXPECTED = 14;
+  const GIRL_SHEET_CALIBRATION = {
+    cleanBg: true,
+    insetX: 0.09,
+    insetY: 0.06,
+    trimTransparentEdges: true
+  };
+
+  const girlSheetState = {
+    image: null,
+    cleanCanvas: null,
+    frames: null,
+    ready: false,
+    failed: false,
+    retriedWithoutCors: false,
+    notified: false,
+    mode: "loading",
+    sourceLabel: "URL"
+  };
+
+  let toastTimer = null;
+
+  function showToastNotice(message) {
+    try {
+      const el = document.getElementById("toast-notice");
+      if (!el) return;
+      el.textContent = message;
+      el.style.display = "block";
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.style.display = "none";
+      }, 3600);
+    } catch (_) {}
+  }
+
+  function syncSpriteStatusBadges() {
+    updateLoadingProgressUI();
+  }
+
+  function tryCleanSheetBackground(img, calibration = GIRL_SHEET_CALIBRATION) {
+    if (!calibration.cleanBg) return null;
+    try {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      if (!w || !h) return null;
+
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const sctx = c.getContext("2d");
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(img, 0, 0, w, h);
+
+      const imgData = sctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      const samplesR = [], samplesG = [], samplesB = [];
+      const stepX = Math.max(1, Math.floor(w / 32));
+      const stepY = Math.max(1, Math.floor(h / 32));
+      for (let x = 0; x < w; x += stepX) {
+        for (const y of [0, h - 1]) {
+          const i = (y * w + x) * 4;
+          if (data[i + 3] > 20) {
+            samplesR.push(data[i]); samplesG.push(data[i + 1]); samplesB.push(data[i + 2]);
+          }
+        }
+      }
+      for (let y = 0; y < h; y += stepY) {
+        for (const x of [0, w - 1]) {
+          const i = (y * w + x) * 4;
+          if (data[i + 3] > 20) {
+            samplesR.push(data[i]); samplesG.push(data[i + 1]); samplesB.push(data[i + 2]);
+          }
+        }
+      }
+      if (!samplesR.length) return null;
+
+      const median = (arr) => {
+        const s = arr.slice().sort((a, b) => a - b);
+        return s[Math.floor(s.length / 2)];
+      };
+      const bgR = median(samplesR), bgG = median(samplesG), bgB = median(samplesB);
+
+      const total = w * h;
+      const visited = new Uint8Array(total);
+      const queue = [];
+      const tol = 58;
+
+      const matchesBg = (px) => {
+        const i = px * 4;
+        if (data[i + 3] === 0) return true;
+        return (Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB)) / 3 <= tol;
+      };
+
+      const enqueue = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const px = y * w + x;
+        if (visited[px]) return;
+        visited[px] = 1;
+        if (matchesBg(px)) {
+          data[px * 4 + 3] = 0;
+          queue.push(px);
+        }
+      };
+
+      for (let x = 0; x < w; x++) { enqueue(x, 0); enqueue(x, h - 1); }
+      for (let y = 0; y < h; y++) { enqueue(0, y); enqueue(w - 1, y); }
+
+      for (let qi = 0; qi < queue.length; qi++) {
+        const px = queue[qi];
+        const cx = px % w;
+        const cy = (px - cx) / w;
+        enqueue(cx - 1, cy); enqueue(cx + 1, cy); enqueue(cx, cy - 1); enqueue(cx, cy + 1);
+      }
+
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          if (data[i + 3] === 0) continue;
+          const touchesBg = data[i - 4 + 3] === 0 || data[i + 4 + 3] === 0 || data[i - w * 4 + 3] === 0 || data[i + w * 4 + 3] === 0;
+          if (!touchesBg) continue;
+          const diff = (Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB)) / 3;
+          if (diff < tol * 0.72) data[i + 3] = Math.round(data[i + 3] * 0.25);
+        }
+      }
+
+      sctx.putImageData(imgData, 0, 0);
+      return c;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function rebuildGirlFramesFromCurrentImage() {
+    const img = girlSheetState.image;
+    if (!img) return;
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) return;
+
+    const cleaned = tryCleanSheetBackground(img, GIRL_SHEET_CALIBRATION);
+    girlSheetState.cleanCanvas = cleaned;
+    const sliceSource = cleaned || img;
+    girlSheetState.frames = extractIsolatedElevenFrames(sliceSource, GIRL_SHEET_EXPECTED);
+    girlSheetState.ready = true;
+    girlSheetState.failed = false;
+    girlSheetState.mode = (girlSheetState.frames && girlSheetState.frames.length > 0)
+      ? (cleaned ? "cleaned" : "raw")
+      : "fallback";
+    syncSpriteStatusBadges();
+  }
+
+  function extractIsolatedElevenFrames(sourceImg, expectedCount = GIRL_SHEET_EXPECTED) {
+    try {
+      const w = sourceImg.naturalWidth || sourceImg.width;
+      const h = sourceImg.naturalHeight || sourceImg.height;
+      if (!w || !h) return null;
+
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = w; srcCanvas.height = h;
+      const sctx = srcCanvas.getContext("2d");
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(sourceImg, 0, 0, w, h);
+
+      const imgData = sctx.getImageData(0, 0, w, h).data;
+      const total = w * h;
+      const visited = new Uint8Array(total);
+      const rawBoxes = [];
+
+      const isSolid = (px) => imgData[px * 4 + 3] > 28;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const startPx = y * w + x;
+          if (visited[startPx] || !isSolid(startPx)) continue;
+          let minX = x, maxX = x, minY = y, maxY = y, area = 0;
+          const queue = [startPx];
+          visited[startPx] = 1;
+          for (let qi = 0; qi < queue.length; qi++) {
+            const px = queue[qi];
+            const cx = px % w, cy = (px - cx) / w;
+            area++;
+            if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+            if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+            const neighbors = [cx > 0 ? px - 1 : -1, cx < w - 1 ? px + 1 : -1, cy > 0 ? px - w : -1, cy < h - 1 ? px + w : -1];
+            for (let ni = 0; ni < 4; ni++) {
+              const nPx = neighbors[ni];
+              if (nPx >= 0 && !visited[nPx] && isSolid(nPx)) { visited[nPx] = 1; queue.push(nPx); }
+            }
+          }
+          if (area >= 24 && (maxX - minX + 1) >= 6 && (maxY - minY + 1) >= 10) {
+            rawBoxes.push({ minX, maxX, minY, maxY, area });
+          }
+        }
+      }
+
+      const merged = [];
+      const sorted = rawBoxes.sort((a, b) => a.minY - b.minY || a.minX - b.minX);
+      for (const box of sorted) {
+        const boxCx = (box.minX + box.maxX) * 0.5;
+        const boxW = box.maxX - box.minX + 1;
+        let attached = null, bestScore = Infinity;
+        for (const target of merged) {
+          const tCx = (target.minX + target.maxX) * 0.5;
+          const tW = target.maxX - target.minX + 1;
+          const horizOverlap = Math.min(box.maxX, target.maxX) - Math.max(box.minX, target.minX);
+          const vertGap = box.minY - target.maxY;
+          const alignedX = horizOverlap > 0 || Math.abs(boxCx - tCx) <= Math.max(boxW, tW) * 0.65;
+          const closeVert = vertGap >= -6 && vertGap <= Math.max(18, (target.maxY - target.minY) * 0.35);
+          if (alignedX && closeVert) {
+            const score = Math.abs(boxCx - tCx) + Math.max(0, vertGap) * 1.5;
+            if (score < bestScore) { bestScore = score; attached = target; }
+          }
+        }
+        if (attached) {
+          attached.minX = Math.min(attached.minX, box.minX);
+          attached.maxX = Math.max(attached.maxX, box.maxX);
+          attached.minY = Math.min(attached.minY, box.minY);
+          attached.maxY = Math.max(attached.maxY, box.maxY);
+          attached.area += box.area;
+        } else {
+          merged.push({ ...box });
+        }
+      }
+
+      const filtered = merged.filter((b) => (b.maxY - b.minY) >= 16 && (b.maxX - b.minX) >= 10);
+      filtered.sort((a, b) => {
+        const centerYA = (a.minY + a.maxY) * 0.5, centerYB = (b.minY + b.maxY) * 0.5;
+        const rowA = centerYA < h * 0.34 ? 0 : centerYA < h * 0.67 ? 1 : 2;
+        const rowB = centerYB < h * 0.34 ? 0 : centerYB < h * 0.67 ? 1 : 2;
+        if (rowA !== rowB) return rowA - rowB;
+        return a.minX - b.minX;
+      });
+
+      const frames = [];
+      for (const b of filtered.slice(0, expectedCount)) {
+        const padX = Math.max(3, Math.round((b.maxX - b.minX) * 0.12));
+        const padY = Math.max(3, Math.round((b.maxY - b.minY) * 0.08));
+        const sx = Math.max(0, b.minX - padX), sy = Math.max(0, b.minY - padY);
+        const sw = Math.min(w - sx, (b.maxX - b.minX + 1) + padX * 2);
+        const sh = Math.min(h - sy, (b.maxY - b.minY + 1) + padY * 2);
+        const side = Math.max(sw, sh);
+        const fCanvas = document.createElement("canvas");
+        fCanvas.width = side; fCanvas.height = side;
+        const fctx = fCanvas.getContext("2d");
+        fctx.imageSmoothingEnabled = false;
+        fctx.drawImage(srcCanvas, sx, sy, sw, sh, Math.round((side - sw) * 0.5), Math.round((side - sh) * 0.5), sw, sh);
+        frames.push({ canvas: fCanvas, sx: 0, sy: 0, sw: side, sh: side, heightRatio: 1 });
+      }
+      if (frames.length === expectedCount) return frames;
+
+      const layoutRows = [
+        { row: 0, count: 5, yStart: 0, yEnd: h / 3 },
+        { row: 1, count: 5, yStart: h / 3, yEnd: (h * 2) / 3 },
+        { row: 2, count: 4, yStart: (h * 2) / 3, yEnd: h }
+      ];
+      const fallbackFrames = [];
+      for (const rInfo of layoutRows) {
+        const rowH = rInfo.yEnd - rInfo.yStart;
+        const cellW = w / rInfo.count;
+        for (let c = 0; c < rInfo.count && fallbackFrames.length < expectedCount; c++) {
+          const sx = Math.round(c * cellW + cellW * 0.08);
+          const sy = Math.round(rInfo.yStart + rowH * 0.06);
+          const sw = Math.max(1, Math.round(cellW * 0.84));
+          const sh = Math.max(1, Math.round(rowH * 0.88));
+          const fCanvas = document.createElement("canvas");
+          fCanvas.width = sw; fCanvas.height = sh;
+          const fctx = fCanvas.getContext("2d");
+          fctx.imageSmoothingEnabled = false;
+          fctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+          fallbackFrames.push({ canvas: fCanvas, sx: 0, sy: 0, sw, sh, heightRatio: 1 });
+        }
+      }
+      return fallbackFrames;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function initGirlSpriteSheet() {
+    if (!GIRL_SHEET_URL) {
+      girlSheetState.failed = true; girlSheetState.mode = "fallback";
+      markSheetDone("girl"); syncSpriteStatusBadges(); return;
+    }
+    const loadAttempt = (useCors) => {
+      const img = new Image();
+      girlSheetState.image = img;
+      if (useCors) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) { img.onerror(); return; }
+        girlSheetState.sourceLabel = useCors ? "URL (CORS)" : "URL";
+        rebuildGirlFramesFromCurrentImage();
+        markSheetDone("girl");
+      };
+      img.onerror = () => {
+        if (useCors && !girlSheetState.retriedWithoutCors) {
+          girlSheetState.retriedWithoutCors = true; loadAttempt(false); return;
+        }
+        girlSheetState.ready = false; girlSheetState.failed = true; girlSheetState.mode = "fallback";
+        markSheetDone("girl"); syncSpriteStatusBadges();
+      };
+      img.src = GIRL_SHEET_URL;
+    };
+    loadAttempt(true);
+  }
+
+  function pickGirlFrameIndex(frame, dir, facing, isMoving, pose = "normal") {
+    if (pose === "welcome") return 9;
+    if (pose === "celebrate" && !isMoving) return 10;
+    if (!isMoving) return 0;
+    const phase4 = Math.floor(performance.now() / 155) % 4;
+    const stepPhase = Math.floor(performance.now() / 300) % 2;
+    const walkCycle = (Math.floor(Math.abs(frame) * 0.65) + stepPhase) % 2;
+    if (facing === "up") return walkCycle === 0 ? 3 : 4;
+    if (facing === "side") return dir < 0 ? [5, 12, 6, 12][phase4] : [7, 13, 8, 13][phase4];
+    return walkCycle === 0 ? 1 : 2;
+  }
+
+  function drawGirlfriendCharacter(targetCtx, x, y, frame, dir, facing, time, scale = 1, isMoving = false, pose = "normal") {
+    const frames = girlSheetState.frames;
+    if (frames && frames.length > 0 && !girlSheetState.failed) {
+      const idx = Math.max(0, Math.min(frames.length - 1, pickGirlFrameIndex(frame, dir, facing, isMoving, pose)));
+      const f = frames[idx];
+      const source = f.canvas || girlSheetState.cleanCanvas || girlSheetState.image;
+      const destHeight = (62 * scale * (f.heightRatio || 1)) / 4;
+      const destWidth = destHeight * Math.max(0.45, Math.min(1.35, f.sw / Math.max(1, f.sh)));
+      const drawX = Math.round(x - destWidth / 2);
+      const drawY = pose === "welcome" ? Math.round(y - destHeight / 2) : Math.round(y - destHeight);
+      targetCtx.save();
+      targetCtx.imageSmoothingEnabled = false;
+      targetCtx.drawImage(source, f.sx, f.sy, f.sw, f.sh, drawX, drawY, Math.round(destWidth), Math.round(destHeight));
+      targetCtx.restore();
+    }
+  }
+
+  const BOY_SHEET_EXPECTED = 14;
+  const boySheetState = { image: null, cleanCanvas: null, frames: null, ready: false, failed: false, retriedWithoutCors: false, mode: "loading" };
+
+  function initBoySpriteSheet() {
+    if (!BOY_SHEET_URL) { boySheetState.failed = true; boySheetState.mode = "fallback"; markSheetDone("boy"); return; }
+    const loadAttempt = (useCors) => {
+      const img = new Image();
+      boySheetState.image = img;
+      if (useCors) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) { img.onerror(); return; }
+        const cleaned = tryCleanSheetBackground(img, GIRL_SHEET_CALIBRATION);
+        boySheetState.cleanCanvas = cleaned;
+        boySheetState.frames = extractIsolatedElevenFrames(cleaned || img, BOY_SHEET_EXPECTED);
+        boySheetState.ready = true; boySheetState.failed = false;
+        boySheetState.mode = (boySheetState.frames && boySheetState.frames.length > 0) ? (cleaned ? "cleaned" : "raw") : "fallback";
+        markSheetDone("boy");
+      };
+      img.onerror = () => {
+        if (useCors && !boySheetState.retriedWithoutCors) { boySheetState.retriedWithoutCors = true; loadAttempt(false); return; }
+        boySheetState.ready = false; boySheetState.failed = true; boySheetState.mode = "fallback"; markSheetDone("boy");
+      };
+      img.src = BOY_SHEET_URL;
+    };
+    loadAttempt(true);
+  }
+
+  function pickBoyFrameIndex(frame, dir, facing, isMoving, pose = "normal") {
+    if (pose === "welcome") return 9;
+    if (pose === "celebrate" && !isMoving) return 10;
+    if (!isMoving) return 0;
+    const phase4 = Math.floor(performance.now() / 155) % 4;
+    const stepPhase = Math.floor(performance.now() / 300) % 2;
+    const walkCycle = (Math.floor(Math.abs(frame) * 0.65) + stepPhase) % 2;
+    if (facing === "up") return walkCycle === 0 ? 3 : 4;
+    if (facing === "side") return dir < 0 ? [5, 12, 6, 12][phase4] : [7, 13, 8, 13][phase4];
+    return walkCycle === 0 ? 1 : 2;
+  }
+
+  function drawBoyfriendCharacter(targetCtx, x, y, frame, dir, facing, time, scale = 1, isMoving = false, pose = "normal") {
+    const frames = boySheetState.frames;
+    if (frames && frames.length > 0 && !boySheetState.failed) {
+      const idx = Math.max(0, Math.min(frames.length - 1, pickBoyFrameIndex(frame, dir, facing, isMoving, pose)));
+      const f = frames[idx];
+      const source = f.canvas || boySheetState.cleanCanvas || boySheetState.image;
+      const destHeight = (62 * scale * (f.heightRatio || 1)) / 4;
+      const destWidth = destHeight * Math.max(0.45, Math.min(1.35, f.sw / Math.max(1, f.sh)));
+      targetCtx.save();
+      targetCtx.imageSmoothingEnabled = false;
+      targetCtx.drawImage(source, f.sx, f.sy, f.sw, f.sh, Math.round(x - destWidth / 2), Math.round(y - destHeight), Math.round(destWidth), Math.round(destHeight));
+      targetCtx.restore();
+    }
+  }
+
+  /* =====================================================================
+     СЕЗОННІ ДЕРЕВА ТА КУЩІ (СІТКА 4x3)
+     ===================================================================== */
+  const ENV_SEASON_KEYS = ["winter", "spring", "summer", "autumn"];
+  const envTreesState = { image: null, cleanCanvas: null, framesBySeason: { winter: [], spring: [], summer: [], autumn: [] }, ready: false, failed: false, retriedWithoutCors: false };
+
+  function sliceEnvGrid4x3(sourceImg) {
+    try {
+      const w = sourceImg.naturalWidth || sourceImg.width, h = sourceImg.naturalHeight || sourceImg.height;
+      if (!w || !h) return null;
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = w; srcCanvas.height = h;
+      const sctx = srcCanvas.getContext("2d");
+      sctx.imageSmoothingEnabled = false;
+      sctx.drawImage(sourceImg, 0, 0, w, h);
+      const cellW = w / 3, cellH = h / 4;
+      const bySeason = { winter: [], spring: [], summer: [], autumn: [] };
+      for (let r = 0; r < 4; r++) {
+        const key = ENV_SEASON_KEYS[r];
+        for (let c = 0; c < 3; c++) {
+          const sx = Math.max(0, Math.floor(c * cellW + cellW * 0.05));
+          const sy = Math.max(0, Math.floor(r * cellH + cellH * 0.05));
+          const sw = Math.max(1, Math.min(w - sx, Math.ceil(cellW * 0.9)));
+          const sh = Math.max(1, Math.min(h - sy, Math.ceil(cellH * 0.9)));
+          const fCanvas = document.createElement("canvas");
+          fCanvas.width = sw; fCanvas.height = sh;
+          const fctx = fCanvas.getContext("2d");
+          fctx.imageSmoothingEnabled = false;
+          fctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+          bySeason[key].push(fCanvas);
+        }
+      }
+      return bySeason;
+    } catch (_) { return null; }
+  }
+
+  function initEnvTreesSheet(customUrlOrDataUrl = ENV_TREES_SHEET_URL) {
+    if (!customUrlOrDataUrl) { envTreesState.ready = false; envTreesState.failed = true; markSheetDone("trees"); return; }
+    envTreesState.retriedWithoutCors = false;
+    const loadAttempt = (useCors) => {
+      const img = new Image();
+      envTreesState.image = img;
+      if (useCors && !customUrlOrDataUrl.startsWith("data:")) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) { img.onerror(); return; }
+        const sliced = sliceEnvGrid4x3(img);
+        if (sliced) { envTreesState.framesBySeason = sliced; envTreesState.ready = true; envTreesState.failed = false; }
+        else { envTreesState.ready = false; envTreesState.failed = true; }
+        markSheetDone("trees");
+      };
+      img.onerror = () => {
+        if (useCors && !envTreesState.retriedWithoutCors && !customUrlOrDataUrl.startsWith("data:")) { envTreesState.retriedWithoutCors = true; loadAttempt(false); return; }
+        envTreesState.ready = false; envTreesState.failed = true; markSheetDone("trees");
+      };
+      img.src = customUrlOrDataUrl;
+    };
+    loadAttempt(true);
+  }
+
+  function drawTree(d, idx = 0) {
+    const season = getSeasonAt(d.x).key;
+    const seasonFrames = envTreesState.framesBySeason[season];
+    const treeScale = d.scale * 1.3;
+    if (envTreesState.ready && !envTreesState.failed && seasonFrames && seasonFrames.length > 0) {
+      const sprite = seasonFrames[Math.abs(idx) % seasonFrames.length];
+      const baseH = 92 * treeScale;
+      const baseW = baseH * Math.max(0.5, Math.min(1.6, sprite.width / Math.max(1, sprite.height)));
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sprite, Math.round(d.x - baseW / 2), Math.round(d.y - baseH * 0.62), Math.round(baseW), Math.round(baseH));
+      ctx.restore();
+      return;
+    }
+    ctx.save(); ctx.translate(d.x, d.y); ctx.scale(treeScale, treeScale);
+    ctx.fillStyle = "#5c3a21"; ctx.fillRect(-6, 10, 12, 24);
+    ctx.fillStyle = season === "winter" ? "#2d6a4f" : season === "spring" ? "#ffafcc" : season === "summer" ? "#40916c" : "#e76f51";
+    ctx.fillRect(-24, -22, 48, 34);
+    ctx.restore();
+  }
+
+  function drawCabin(x, y, time) {
+    ctx.save(); ctx.translate(x, y + 26);
+    if (cabinSpriteState.ready && !cabinSpriteState.failed && cabinSpriteState.canvas) {
+      const sprite = cabinSpriteState.canvas;
+      const destH = Math.round(178 * 1.7);
+      const destW = destH * Math.max(0.6, Math.min(1.6, sprite.width / Math.max(1, sprite.height)));
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sprite, Math.round(-destW / 2), Math.round(-destH * 0.68), Math.round(destW), Math.round(destH));
+      ctx.fillStyle = "#fff6ed"; ctx.font = "700 22px 'Pixelify Sans', sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Welcome Home", 0, -destH * 0.74);
+      ctx.restore();
+      return;
+    }
+    ctx.scale(1.7, 1.7);
+    ctx.fillStyle = "#8d5524"; ctx.fillRect(-64, 12, 128, 70);
+    ctx.fillStyle = "#5c2c16"; ctx.beginPath(); ctx.moveTo(-80, 18); ctx.lineTo(0, -48); ctx.lineTo(80, 18); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff6ed"; ctx.font = "700 22px 'Pixelify Sans', sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Welcome Home", 0, -56);
+    ctx.restore();
+  }
+
+  const cabinSpriteState = { image: null, canvas: null, ready: false, failed: false, retriedWithoutCors: false };
+
+  function initCabinSprite(url = CABIN_SPRITE_URL) {
+    if (!url) { cabinSpriteState.failed = true; return; }
+    const loadAttempt = (useCors) => {
+      const img = new Image();
+      cabinSpriteState.image = img;
+      if (useCors && !url.startsWith("data:")) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) { img.onerror(); return; }
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const cctx = c.getContext("2d");
+        cctx.imageSmoothingEnabled = false;
+        cctx.drawImage(img, 0, 0);
+        cabinSpriteState.canvas = c; cabinSpriteState.ready = true; cabinSpriteState.failed = false;
+      };
+      img.onerror = () => {
+        if (useCors && !cabinSpriteState.retriedWithoutCors && !url.startsWith("data:")) { cabinSpriteState.retriedWithoutCors = true; loadAttempt(false); return; }
+        cabinSpriteState.ready = false; cabinSpriteState.failed = true;
+      };
+      img.src = url;
+    };
+    loadAttempt(true);
+  }
+
+  const propsSheetState = { image: null, items: [null, null, null, null], ready: false, failed: false, retriedWithoutCors: false };
+
+  function slicePropsGrid2x2(sourceImg) {
+    try {
+      const w = sourceImg.naturalWidth || sourceImg.width, h = sourceImg.naturalHeight || sourceImg.height;
+      if (!w || !h) return null;
+      const cellW = w / 2, cellH = h / 2;
+      const items = [];
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          const sx = Math.max(0, Math.floor(c * cellW + cellW * 0.06));
+          const sy = Math.max(0, Math.floor(r * cellH + cellH * 0.06));
+          const sw = Math.max(1, Math.min(w - sx, Math.ceil(cellW * 0.88)));
+          const sh = Math.max(1, Math.min(h - sy, Math.ceil(cellH * 0.88)));
+          const fCanvas = document.createElement("canvas");
+          fCanvas.width = sw; fCanvas.height = sh;
+          const fctx = fCanvas.getContext("2d");
+          fctx.imageSmoothingEnabled = false;
+          fctx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, sw, sh);
+          items.push(fCanvas);
+        }
+      }
+      return items;
+    } catch (_) { return null; }
+  }
+
+  const sheetLoadProgress = { girl: false, boy: false, trees: false, props: false };
+
+  function updateLoadingProgressUI() {
+    const keysArr = Object.keys(sheetLoadProgress);
+    const doneCount = keysArr.filter((k) => sheetLoadProgress[k]).length;
+    const pct = Math.round((doneCount / keysArr.length) * 100);
+    const statusEl = document.getElementById("start-sprite-status");
+    const startBtn = document.getElementById("start-game-btn");
+    if (statusEl) statusEl.textContent = `Збираємось у подорож : ${pct}%`;
+    if (startBtn) startBtn.style.display = pct >= 100 ? "inline-block" : "none";
+  }
+
+  function markSheetDone(key) {
+    if (Object.prototype.hasOwnProperty.call(sheetLoadProgress, key)) sheetLoadProgress[key] = true;
+    updateLoadingProgressUI();
+  }
+
+  function initPropsSpriteSheet(url = PROPS_SHEET_URL) {
+    if (!url) { propsSheetState.failed = true; markSheetDone("props"); return; }
+    const loadAttempt = (useCors) => {
+      const img = new Image();
+      propsSheetState.image = img;
+      if (useCors && !url.startsWith("data:")) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const sliced = slicePropsGrid2x2(img);
+        if (sliced && sliced.length === 4) { propsSheetState.items = sliced; propsSheetState.ready = true; propsSheetState.failed = false; }
+        else { propsSheetState.failed = true; }
+        markSheetDone("props");
+      };
+      img.onerror = () => {
+        if (useCors && !propsSheetState.retriedWithoutCors && !url.startsWith("data:")) { propsSheetState.retriedWithoutCors = true; loadAttempt(false); return; }
+        propsSheetState.ready = false; propsSheetState.failed = true; markSheetDone("props");
+      };
+      img.src = url;
+    };
+    loadAttempt(true);
+  }
+
+  function drawPropSprite(index, size = 44) {
+    const sprite = propsSheetState.items[index];
+    if (propsSheetState.ready && !propsSheetState.failed && sprite) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+      return true;
+    }
+    return false;
+  }
+
+  // Кеш попередньо завантажених фото спогадів, щоб у модалці вони відкривались миттєво
+  const preloadedMemoryImages = new Map();
+
+  function extractDriveId(rawUrl) {
+    if (!rawUrl) return "";
+    const m1 = rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m1) return m1[1];
+    const m2 = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (m2) return m2[1];
+    return "";
+  }
+
+  function getMemoryPhotoCandidates(rawUrl) {
+    const clean = (rawUrl || "").trim();
+    if (!clean) return [];
+    const candidates = [clean];
+    const driveId = extractDriveId(clean);
+    if (driveId) {
+      const thumb = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
+      const ucView = `https://drive.google.com/uc?export=view&id=${driveId}`;
+      if (!candidates.includes(thumb)) candidates.push(thumb);
+      if (!candidates.includes(ucView)) candidates.push(ucView);
+    }
+    return candidates;
+  }
+
+  function preloadMemoryPhotos() {
+    const urls = MEMORIES
+      .map((m) => (m.image || "").trim())
+      .filter((u) => u.length > 0);
+
+    if (urls.length === 0) return;
+
+    let remaining = urls.length;
+    const finishOne = (url, img) => {
+      if (img && img.naturalWidth > 0) {
+        preloadedMemoryImages.set(url, img);
+      }
+      remaining -= 1;
+      if (remaining <= 0) {
+        updateLoadingProgressUI();
+      }
+    };
+
+    urls.forEach((url) => {
+      if (preloadedMemoryImages.has(url)) {
+        finishOne(url, preloadedMemoryImages.get(url));
+        return;
+      }
+      const img = new Image();
+      img.decoding = "async";
+      img.loading = "eager";
+      img.onload = () => finishOne(url, img);
+      img.onerror = () => finishOne(url, null);
+      img.src = url;
+    });
+  }
+
+  function unlockAndShowMemory(id) {
+    if (!savedState.unlocked.includes(id)) {
+      savedState.unlocked.push(id);
+      saveState();
+      updateHUD();
+    }
+    player.pose = "celebrate";
+    boyfriend.pose = "celebrate";
+    if (id === 0) {
+      introDone = true;
+      if (!boyfriendVisible && !savedState.cabinOpened) {
+        boyfriendVisible = true;
+        boyfriend.alpha = 0;
+        boyfriend.x = player.x - 48;
+        boyfriend.y = player.y + 4;
+        boyfriend.dir = player.dir;
+        boyfriend.facing = player.facing;
+      }
+    }
+
+    const mem = MEMORIES[id];
+    document.getElementById("mem-title").textContent = mem.month;
+    document.getElementById("mem-caption").textContent = mem.caption;
+
+    const photoBox = document.getElementById("mem-photo-box");
+    photoBox.innerHTML = "";
+    const candidates = getMemoryPhotoCandidates(mem.image);
+    if (candidates.length > 0) {
+      const cached = preloadedMemoryImages.get(candidates[0]);
+      const img = document.createElement("img");
+      img.decoding = "async";
+      img.alt = mem.month;
+      let attempt = cached ? 0 : 0;
+
+      const showPlaceholder = () => {
+        photoBox.innerHTML = `<div class="photo-placeholder">Фото за ${mem.month}<br><small>(перевір посилання та доступ «Усі, хто має посилання» у MEMORIES)</small></div>`;
+      };
+
+      img.onerror = () => {
+        attempt += 1;
+        if (attempt < candidates.length) {
+          img.src = candidates[attempt];
+        } else {
+          showPlaceholder();
+        }
+      };
+
+      img.src = cached ? cached.src : candidates[0];
+      photoBox.appendChild(img);
+    } else {
+      photoBox.innerHTML = `<div class="photo-placeholder"><b>${mem.month}</b><br><small>Додай своє фото в масив MEMORIES</small></div>`;
+    }
+
+    document.getElementById("memory-modal").classList.add("open");
+  }
+
+  /* =====================================================================
+     ГОЛОВНИЙ ЦИКЛ ОНОВЛЕННЯ ТА РЕНДЕРУ
+     ===================================================================== */
+  let lastTimestamp = 0;
+
+  function update(dt) {
+    clearStaleLocksIfUnblocked();
+    const modalOpen = anyModalOpen();
+
+    if (savedState.cabinOpened) {
+      player.alpha = Math.max(0, player.alpha - dt * 2.2);
+      boyfriend.alpha = Math.max(0, boyfriend.alpha - dt * 2.2);
+      if (boyfriend.alpha <= 0) boyfriendVisible = false;
+    } else {
+      player.alpha = Math.min(1, player.alpha + dt * 3.0);
+    }
+
+    if (cameraLockedAfterFinalLetter) {
+      player.moving = false;
+      moveTarget = null;
+      moveMarker = null;
+      isPointerHolding = false;
+      clearHeldKeys();
+      const lockedCamX = Math.max(0, Math.min(WORLD_WIDTH - viewW, cabinObject.x - viewW / 2));
+      camera.x += (lockedCamX - camera.x) * Math.min(1, 7 * dt);
+      camera.y = (viewH - WORLD_HEIGHT) / 2;
+      if (fireworksActive && Math.random() < dt * 2.6) spawnFirework(cabinObject.x + (Math.random() * 240 - 120), cabinObject.y - 60 - Math.random() * 80);
+      fireworks = fireworks.filter((f) => { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 90 * dt; f.life -= dt; return f.life > 0; });
+      updateHUD();
+      return;
+    }
+
+    if (introActive && !modalOpen) {
+      introTimer += dt;
+      const jan = memoryObjects[0];
+      const vx = jan.x - player.x, vy = (jan.y + 22) - player.y;
+      const dist = Math.hypot(vx, vy);
+      if (dist > 10 && introTimer < 4.5) {
+        const step = Math.min(220 * dt, dist);
+        player.x += (vx / dist) * step; player.y += (vy / dist) * step;
+        player.dir = 1; player.facing = "side"; player.walkFrame += 11 * dt; player.moving = true;
+      } else {
+        player.moving = false; player.facing = "down"; releaseIntroCutscene(); interactWith(jan);
+      }
+    } else if (!modalOpen) {
+      if (savedState.unlocked.includes(0) && !savedState.cabinOpened) {
+        introDone = true; boyfriendVisible = true;
+        if (boyfriend.alpha < 1) boyfriend.alpha = Math.min(1, boyfriend.alpha + dt * 2.2);
+      } else if (!savedState.cabinOpened) {
+        boyfriendVisible = false; boyfriend.alpha = 0;
+      }
+
+      let dx = 0, dy = 0;
+      if (keys.left) dx -= 1; if (keys.right) dx += 1; if (keys.up) dy -= 1; if (keys.down) dy += 1;
+      if (dx === 0 && dy === 0 && (touchDragVector.x !== 0 || touchDragVector.y !== 0)) {
+        dx = touchDragVector.x; dy = touchDragVector.y;
+      }
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        if (len > 1) { dx /= len; dy /= len; }
+        player.x = Math.max(40, Math.min(WORLD_WIDTH - 40, player.x + dx * player.speed * dt));
+        player.y = Math.max(120, Math.min(WORLD_HEIGHT - 60, player.y + dy * player.speed * dt));
+        if (Math.abs(dx) >= Math.abs(dy) * 0.65 && dx !== 0) { player.dir = dx > 0 ? 1 : -1; player.facing = "side"; }
+        else if (dy < 0) player.facing = "up"; else player.facing = "down";
+        player.walkFrame += 12 * dt; player.moving = true; player.pose = "normal"; boyfriend.pose = "normal";
+      } else {
+        if (isPointerHolding && !touchDragOrigin && !(moveTarget && moveTarget.obj)) {
+          const wp = clientToWorld(pointerClient.x, pointerClient.y);
+          moveTarget = { x: wp.x, y: wp.y, obj: null };
+        }
+        if (moveTarget) {
+          const vx = moveTarget.x - player.x, vy = moveTarget.y - player.y;
+          const dist = Math.hypot(vx, vy);
+          const stopDist = moveTarget.obj ? 28 : 8;
+          if (dist > stopDist) {
+            const step = Math.min(player.speed * dt, dist);
+            const mx = (vx / dist) * step, my = (vy / dist) * step;
+            player.x = Math.max(40, Math.min(WORLD_WIDTH - 40, player.x + mx));
+            player.y = Math.max(120, Math.min(WORLD_HEIGHT - 60, player.y + my));
+            if (Math.abs(mx) > Math.abs(my) * 0.65) { player.dir = mx > 0 ? 1 : -1; player.facing = "side"; }
+            else player.facing = my < 0 ? "up" : "down";
+            player.walkFrame += 12 * dt; player.moving = true; player.pose = "normal"; boyfriend.pose = "normal";
+          } else {
+            const targetObj = moveTarget.obj;
+            moveTarget = null; isPointerHolding = false; player.moving = false;
+            if (targetObj) interactWith(targetObj);
+          }
+        } else {
+          player.moving = false;
+        }
+      }
+
+      if (player.moving) {
+        trail.unshift({ x: player.x, y: player.y, dir: player.dir, facing: player.facing });
+        if (trail.length > 45) trail.pop();
+      }
+      if (boyfriendVisible && trail.length > 14) {
+        const t = trail[14];
+        const lerpP = Math.min(1, 10 * dt);
+        boyfriend.x += (t.x - boyfriend.x) * lerpP;
+        boyfriend.y += (t.y - boyfriend.y) * lerpP;
+        boyfriend.dir = t.dir; boyfriend.facing = t.facing || "side";
+        if (player.moving) boyfriend.walkFrame += 12 * dt;
+      }
+    }
+
+    const targetCamX = Math.max(0, Math.min(WORLD_WIDTH - viewW, player.x - viewW / 2));
+    camera.x += (targetCamX - camera.x) * Math.min(1, 7 * dt);
+    camera.y = (viewH - WORLD_HEIGHT) / 2;
+
+    particles.forEach((p) => {
+      p.y += p.speedY * dt; p.x += p.speedX * dt;
+      if (p.y > WORLD_HEIGHT + 40) p.y = -40;
+      if (p.x < 0) p.x = WORLD_WIDTH;
+      if (p.x > WORLD_WIDTH) p.x = 0;
+    });
+
+    if (moveMarker && moveMarker.life > 0) moveMarker.life = Math.max(0, moveMarker.life - dt);
+
+    const playerAtCabinCenter = isPlayerNearCabinCenter();
+
+    if (playerAtCabinCenter && !cabinAutoTriggered && !savedState.cabinOpened && !anyModalOpen() && !introActive) {
+      cabinAutoTriggered = true;
+      moveTarget = null;
+      moveMarker = null;
+      isPointerHolding = false;
+      clearHeldKeys();
+      openFinalCabin();
+    } else if (!playerAtCabinCenter && !anyModalOpen() && !savedState.cabinOpened) {
+      cabinAutoTriggered = false;
+    }
+
+    if (fireworksActive && Math.random() < dt * 2.6) spawnFirework(cabinObject.x + (Math.random() * 240 - 120), cabinObject.y - 60 - Math.random() * 80);
+    fireworks = fireworks.filter((f) => { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 90 * dt; f.life -= dt; return f.life > 0; });
+
+    updateHUD();
+  }
+
+  function render(time) {
+    const palette = getBlendedSeasonPalette(player.x + viewW * 0.15);
+    const horizonY = Math.max(110, Math.min(viewH * 0.34, viewH * 0.28 + camera.y * 0.35));
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+    skyGrad.addColorStop(0, palette.bgTop); skyGrad.addColorStop(1, palette.bgBot);
+    ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, viewW, horizonY);
+
+    const groundGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
+    groundGrad.addColorStop(0, palette.groundAccent); groundGrad.addColorStop(0.55, palette.ground); groundGrad.addColorStop(1, palette.ground);
+    ctx.fillStyle = groundGrad; ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
+
+    ctx.fillStyle = "rgba(15, 11, 24, 0.22)"; ctx.fillRect(0, horizonY - 2, viewW, 4);
+
+    ctx.save(); ctx.translate(-Math.round(camera.x), Math.round(camera.y));
+
+    for (const t of groundTufts) {
+      if (t.x < camera.x - 40 || t.x > camera.x + viewW + 40) continue;
+      const tPal = getBlendedSeasonPalette(t.x);
+      ctx.fillStyle = t.kind === 1 ? "rgba(15,11,24,0.14)" : tPal.groundAccent;
+      ctx.fillRect(t.x, t.y, t.kind === 1 ? t.size * 2 : t.size, t.kind === 1 ? t.size : t.size + 1);
+    }
+
+    const buildPath = () => {
+      ctx.beginPath();
+      for (let x = 0; x <= WORLD_WIDTH; x += 36) {
+        const py = getPathY(x);
+        if (x === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+      }
+    };
+
+    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 94; ctx.strokeStyle = palette.pathEdge; buildPath(); ctx.stroke();
+    ctx.lineWidth = 72; ctx.strokeStyle = palette.path; buildPath(); ctx.stroke();
+
+    decorations.forEach((d, idx) => {
+      if (d.x > camera.x - 100 && d.x < camera.x + viewW + 100 && d.y < PATH_Y_CENTER) drawTree(d, idx);
+    });
+
+    noteObjects.forEach((n) => {
+      const read = savedState.notesRead.includes(n.id);
+      const bob = Math.sin(time * 0.004 + n.id) * 3;
+      ctx.save(); ctx.translate(n.x, n.y + bob);
+      if (!drawPropSprite(read ? 3 : 2, 42)) {
+        ctx.fillStyle = read ? "#e9ecef" : "#ffd166"; ctx.fillRect(-13, -9, 26, 18);
+      }
+      ctx.restore();
+    });
+
+    if (moveMarker && moveMarker.life > 0) {
+      const progress = 1 - moveMarker.life / moveMarker.maxLife;
+      const alpha = Math.max(0, moveMarker.life / moveMarker.maxLife);
+      ctx.save(); ctx.translate(moveMarker.x, moveMarker.y);
+      ctx.strokeStyle = `rgba(255, 122, 162, ${alpha})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 8 + progress * 24, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    memoryObjects.forEach((m) => {
+      const unlocked = savedState.unlocked.includes(m.id);
+      const bob = Math.sin(time * 0.004 + m.id) * 4;
+      ctx.save(); ctx.translate(m.x, m.y + bob);
+      if (!drawPropSprite(unlocked ? 1 : 0, 48)) {
+        ctx.fillStyle = unlocked ? "#52b788" : "#ff7aa2"; ctx.fillRect(-16, -16, 32, 32);
+      }
+      ctx.font = "700 20px 'Pixelify Sans', sans-serif"; ctx.fillStyle = "#fff6ed"; ctx.textAlign = "center";
+      ctx.fillText(m.data.month, 0, -32);
+      ctx.restore();
+    });
+
+    const playerInsideCabin = isPlayerNearCabinCenter();
+    const boyInsideCabin = false;
+
+    const actors = [];
+    if (player.alpha > 0.01) {
+      actors.push({
+        y: player.y,
+        draw: () => {
+          ctx.save(); ctx.globalAlpha = player.alpha;
+          drawGirlfriendCharacter(ctx, player.x, player.y, player.walkFrame, player.dir, player.facing, time, 4.95, player.moving, player.pose);
+          ctx.restore();
+        }
+      });
+    }
+    if (boyfriendVisible && boyfriend.alpha > 0.01) {
+      actors.push({
+        y: boyfriend.y,
+        draw: () => {
+          ctx.save(); ctx.globalAlpha = boyfriend.alpha;
+          drawBoyfriendCharacter(ctx, boyfriend.x, boyfriend.y, boyfriend.walkFrame, boyfriend.dir, boyfriend.facing, time, 4.95, player.moving, boyfriend.pose);
+          ctx.restore();
+        }
+      });
+    }
+    actors.sort((a, b) => a.y - b.y);
+    actors.forEach((a) => a.draw());
+
+    if (playerInsideCabin || boyInsideCabin || (cabinObject.y + 90) < player.y) drawCabin(cabinObject.x, cabinObject.y, time);
+
+    decorations.forEach((d, idx) => {
+      if (d.x > camera.x - 100 && d.x < camera.x + viewW + 100 && d.y >= PATH_Y_CENTER) drawTree(d, idx);
+    });
+
+    if (!(playerInsideCabin || boyInsideCabin) && (cabinObject.y + 90) >= player.y) drawCabin(cabinObject.x, cabinObject.y, time);
+
+    particles.forEach((p) => {
+      if (p.x > camera.x - 40 && p.x < camera.x + viewW + 40) {
+        const s = getSeasonAt(p.x).key;
+        ctx.fillStyle = s === "winter" ? "rgba(255,255,255,0.85)" : s === "spring" ? "rgba(255,182,193,0.9)" : s === "summer" ? "rgba(255,230,109,0.75)" : "rgba(231,111,81,0.85)";
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+    });
+
+    fireworks.forEach((f) => {
+      ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+      ctx.fillStyle = f.color; ctx.fillRect(f.x, f.y, 5, 5);
+    });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function gameLoop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+    lastTimestamp = timestamp;
+
+    update(dt);
+    render(timestamp);
+
+    const pCanvas = document.getElementById("previewCanvas");
+    if (pCanvas && document.getElementById("start-modal").classList.contains("open")) {
+      const pctx = pCanvas.getContext("2d");
+      pctx.imageSmoothingEnabled = false;
+      pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      drawGirlfriendCharacter(pctx, pCanvas.width / 2, pCanvas.height / 2, timestamp * 0.005, 1, "down", timestamp, 6.1, false, "welcome");
+    }
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  window.addEventListener("load", () => {
+    resizeCanvas();
+    updateHUD();
+    updateLoadingProgressUI();
+    initGirlSpriteSheet();
+    initBoySpriteSheet();
+    initEnvTreesSheet();
+    initPropsSpriteSheet();
+    initCabinSprite();
+    initMinigameBgSheet();
+    initHeroSpritesSheet();
+    initMinigamePropsSheet();
+    initBirthdayCandlesSheet();
+    preloadMemoryPhotos();
+    focusGameSurface();
+    requestAnimationFrame(gameLoop);
+  });
+</script>
+</body>
+</html>
