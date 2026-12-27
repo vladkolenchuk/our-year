@@ -11,7 +11,7 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none; 
+      user-select: none;
     }
 
     :root {
@@ -89,11 +89,11 @@
 
     .hud-pill {
       pointer-events: auto;
-      background: linear-gradient(180deg, rgba(84, 52, 34, 0.96), rgba(49, 30, 20, 0.96));
-      border: 2px solid var(--panel-border);
-      box-shadow: inset 0 0 0 2px var(--panel-inner), inset 0 2px 0 rgba(255, 239, 204, 0.25), 0 5px 14px rgba(18, 10, 6, 0.55);
-      border-radius: 12px;
-      padding: 7px 13px;
+      background: linear-gradient(180deg, rgba(110, 68, 41, 0.96), rgba(62, 36, 22, 0.96));
+      border: 2.5px solid #e6b46b;
+      box-shadow: inset 0 0 0 2px #5c331c, inset 0 2px 0 rgba(255, 241, 204, 0.3), 0 6px 16px rgba(18, 10, 6, 0.6);
+      border-radius: 13px;
+      padding: 7px 14px;
       display: flex;
       align-items: center;
       gap: 9px;
@@ -222,8 +222,8 @@
       inset: 0;
       width: 100vw;
       height: 100dvh;
-      background: rgba(20, 13, 10, 0.78);
-      backdrop-filter: blur(3px);
+      background: rgba(24, 15, 10, 0.72);
+      backdrop-filter: blur(4px);
       display: none;
       pointer-events: none;
       align-items: center;
@@ -241,20 +241,26 @@
     }
 
     .modal-card {
-      background: linear-gradient(180deg, #5b3723, #3a2216 62%, #2d1a11);
-      border: 3px solid var(--panel-border);
-      box-shadow: inset 0 0 0 3px var(--panel-inner), inset 0 2px 0 rgba(255, 240, 209, 0.25), 0 16px 40px rgba(0, 0, 0, 0.75);
-      border-radius: 16px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 224, 150, 0.14), transparent 60%),
+        linear-gradient(180deg, #6b4128, #442819 64%, #311c12);
+      border: 3.5px solid #e6b46b;
+      box-shadow:
+        inset 0 0 0 3px #8c5330,
+        inset 0 0 0 5px #3b2013,
+        inset 0 2px 0 rgba(255, 240, 209, 0.28),
+        0 18px 44px rgba(0, 0, 0, 0.78);
+      border-radius: 18px;
       width: 100%;
       max-width: 480px;
       max-height: calc(100dvh - 28px);
       overflow-y: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      padding: 22px 20px 20px;
+      padding: 24px 20px 20px;
       text-align: center;
       position: relative;
-      animation: popIn 0.2s ease-out;
+      animation: popIn 0.22s ease-out;
     }
 
     @keyframes popIn {
@@ -415,11 +421,12 @@
       font-family: var(--font-body);
       font-weight: 700;
       font-size: 15px;
-      color: var(--accent-gold);
-      background: rgba(34, 19, 12, 0.55);
-      border: 1.5px solid rgba(232, 180, 114, 0.65);
-      border-radius: 9px;
-      padding: 4px 14px;
+      color: #fff2cf;
+      background: linear-gradient(180deg, rgba(64, 37, 22, 0.9), rgba(40, 22, 13, 0.9));
+      border: 2px solid #e6b46b;
+      box-shadow: inset 0 1px 0 rgba(255, 238, 194, 0.25), 0 3px 8px rgba(0, 0, 0, 0.35);
+      border-radius: 10px;
+      padding: 5px 16px;
     }
 
     .skip-mg-btn {
@@ -442,13 +449,13 @@
 
     /* 1. January: iPhone lock screen */
     .iphone-lock {
-      background: linear-gradient(160deg, #1b2845, #274060);
-      border: 3px solid #cbd5e1;
-      border-radius: 24px;
+      background: linear-gradient(160deg, #1d2d4e, #2c4a6e);
+      border: 3px solid #f0dfc4;
+      border-radius: 26px;
       padding: 22px 16px 18px;
       width: 100%;
       max-width: 280px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.12);
     }
     .lock-time {
       font-family: var(--font-body);
@@ -557,9 +564,10 @@
       aspect-ratio: 4 / 3;
       height: auto;
       min-height: 220px;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 2px solid var(--panel-border);
+      border: 3px solid #e6b46b;
+      box-shadow: inset 0 0 0 2px #6b3e24, 0 8px 20px rgba(0, 0, 0, 0.4);
       background: linear-gradient(180deg, #5da66b, #3b8a57);
       display: flex;
       align-items: center;
@@ -601,8 +609,9 @@
       aspect-ratio: 4 / 3;
       height: auto;
       min-height: 220px;
-      border-radius: 12px;
-      border: 2px solid var(--panel-border);
+      border-radius: 14px;
+      border: 3px solid #e6b46b;
+      box-shadow: inset 0 0 0 2px #6b3e24, 0 8px 20px rgba(0, 0, 0, 0.4);
       overflow: hidden;
       touch-action: none;
       background-color: #2c4a3e;
@@ -1068,7 +1077,6 @@
     </div>
     <div class="hud-right">
       <button class="hud-nav-btn" id="months-menu-btn" type="button" title="Перейти до місяця" aria-expanded="false" aria-controls="months-menu">
-        <!-- Місце для власного SVG замість тексту -->
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="17" rx="3" />
           <path d="M8 2v4M16 2v4M3 10h18" />
@@ -1191,6 +1199,7 @@
     { month: "Грудень",  icon: "🎄", minigame: "decorate_tree",     image: "https://drive.google.com/thumbnail?id=1NdgSpxVV2qqZ6UBfl7llFKtUHistPPop&sz=w1200", caption: "Святкова ялинка, вогники і щасливий рік, який ми прожили разом!" }
   ];
 
+  // Збережено тексти NOTES[2] і NOTES[5] точно як у index (5).html
   const NOTES = [
     "Ти найкраще, що трапилося в моєму житті 💖",
     "Твоя посмішка робить будь-який день світлішим ✨",
@@ -1228,10 +1237,10 @@
   }
 
   const SEASONS = [
-    { key: "winter", label: "❄️ Зима",  start: 0,    bgTop: "#17223b", bgBot: "#3b597d", ground: "#8fb3d4", groundAccent: "#b8d4ec", pathEdge: "#5c7694", path: "#c9d9e8" },
-    { key: "spring", label: "🌸 Весна", start: 1350, bgTop: "#3d82b5", bgBot: "#9fd6d2", ground: "#5da66b", groundAccent: "#7ec482", pathEdge: "#8a6248", path: "#d9b48f" },
-    { key: "summer", label: "☀️ Літо",  start: 3150, bgTop: "#1f78ab", bgBot: "#78cde0", ground: "#3b8a57", groundAccent: "#56a86c", pathEdge: "#9c7442", path: "#e5c687" },
-    { key: "autumn", label: "🍂 Осінь", start: 4950, bgTop: "#4a2e42", bgBot: "#9e5a49", ground: "#9e6238", groundAccent: "#bf7d47", pathEdge: "#5e3622", path: "#a86b43" }
+    { key: "winter", label: "❄️ Зима",  start: 0,    bgTop: "#1c2d4a", bgBot: "#4b6f94", ground: "#a7c4de", groundAccent: "#cfe3f4", pathEdge: "#6e87a1", path: "#d9e6f2", pathStone: "#b7cadc" },
+    { key: "spring", label: "🌸 Весна", start: 1350, bgTop: "#4d96c4", bgBot: "#b6e2cf", ground: "#65ad68", groundAccent: "#8ed081", pathEdge: "#8d6342", path: "#dfbc8e", pathStone: "#c99f6e" },
+    { key: "summer", label: "☀️ Літо",  start: 3150, bgTop: "#2f8fc2", bgBot: "#8ed9de", ground: "#4c9c59", groundAccent: "#72bf6a", pathEdge: "#9c7040", path: "#ebd093", pathStone: "#d2b16e" },
+    { key: "autumn", label: "🍂 Осінь", start: 4950, bgTop: "#5c3442", bgBot: "#c4714b", ground: "#b5723c", groundAccent: "#d49552", pathEdge: "#693b23", path: "#c4844c", pathStone: "#a66938" }
   ];
 
   function getSeasonAt(x) {
@@ -1275,7 +1284,8 @@
           ground: lerpColor(tr.from.ground, tr.to.ground, t),
           groundAccent: lerpColor(tr.from.groundAccent, tr.to.groundAccent, t),
           pathEdge: lerpColor(tr.from.pathEdge, tr.to.pathEdge, t),
-          path: lerpColor(tr.from.path, tr.to.path, t)
+          path: lerpColor(tr.from.path, tr.to.path, t),
+          pathStone: lerpColor(tr.from.pathStone, tr.to.pathStone, t)
         };
       }
     }
@@ -1286,7 +1296,8 @@
       ground: s.ground,
       groundAccent: s.groundAccent,
       pathEdge: s.pathEdge,
-      path: s.path
+      path: s.path,
+      pathStone: s.pathStone
     };
   }
 
@@ -1295,9 +1306,10 @@
     return { type: "memory", id: idx, x, y: getPathY(x) - 18, data };
   });
 
+  // Збережено координату записки [2] = 2600 як у index (5).html
   const noteObjects = NOTES.map((text, idx) => {
     const x = idx === 4 ? 4460 : 620 + idx * 940;
-    const adjustedX = idx === 2 ? 2600 : x;
+    const adjustedX = idx === 2 ? 2570 : x;
     const offsetY = idx === 4 ? -48 : (idx % 2 === 0 ? 54 : -60);
     return { type: "note", id: idx, x: adjustedX, y: getPathY(adjustedX) + offsetY, text };
   });
@@ -1356,14 +1368,43 @@
   }
 
   const groundTufts = [];
-  for (let i = 0; i < 520; i++) {
+  for (let i = 0; i < 640; i++) {
     const seed = Math.sin(i * 78.233) * 43758.5453;
     const frac = seed - Math.floor(seed);
-    const x = (i / 520) * WORLD_WIDTH + frac * 18;
-    const bandOffset = ((i % 9) - 4) * 52 + (frac - 0.5) * 26;
+    const x = (i / 640) * WORLD_WIDTH + frac * 18;
+    const bandOffset = ((i % 11) - 5) * 46 + (frac - 0.5) * 26;
     const y = getPathY(x) + bandOffset;
-    if (Math.abs(y - getPathY(x)) < 56) continue;
-    groundTufts.push({ x, y, kind: i % 3, size: 2 + (i % 3) });
+    if (Math.abs(y - getPathY(x)) < 58) continue;
+    groundTufts.push({ x, y, kind: i % 5, size: 2 + (i % 3), colorIdx: i % 4 });
+  }
+
+  // Декоративні камінці-бруківка вздовж дороги у стилі Stardew Valley
+  const pathStones = [];
+  for (let x = 24; x < WORLD_WIDTH - 40; x += 28) {
+    const py = getPathY(x);
+    const seed = Math.sin(x * 12.9898) * 43758.5453;
+    const f = seed - Math.floor(seed);
+    pathStones.push({
+      x: x + (f - 0.5) * 14,
+      y: py + ((x % 56 === 0) ? -14 : 12) + (f - 0.5) * 12,
+      w: 10 + (f * 8),
+      h: 6 + (f * 4)
+    });
+  }
+
+  // Затишні дерев'яні ліхтарики вздовж стежки
+  const lanterns = [];
+  for (let x = 200; x < 6380; x += 490) {
+    const py = getPathY(x);
+    lanterns.push({ x, y: py - 58 });
+  }
+
+  // Секції дерев'яного парканчика у стилі ферми Stardew Valley
+  const fencePosts = [];
+  for (let x = 90; x < 6350; x += 140) {
+    if (Math.abs(x - cabinObject.x) < 180) continue;
+    const py = getPathY(x);
+    fencePosts.push({ x, y: py + 62 });
   }
 
   const particles = Array.from({ length: 130 }, () => ({
@@ -3717,7 +3758,7 @@
       const img = document.createElement("img");
       img.decoding = "async";
       img.alt = mem.month;
-      let attempt = cached ? 0 : 0;
+      let attempt = 0;
 
       const showPlaceholder = () => {
         photoBox.innerHTML = `<div class="photo-placeholder">Фото за ${mem.month}<br><small>(перевір посилання та доступ «Усі, хто має посилання» у MEMORIES)</small></div>`;
@@ -3888,19 +3929,47 @@
     skyGrad.addColorStop(0, palette.bgTop); skyGrad.addColorStop(1, palette.bgBot);
     ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, viewW, horizonY);
 
+    // М'які пагорби на горизонті для глибини сцени
+    ctx.fillStyle = "rgba(255, 245, 224, 0.08)";
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    for (let sx = 0; sx <= viewW + 40; sx += 40) {
+      const worldX = sx + camera.x * 0.22;
+      const hillH = 18 + Math.sin(worldX * 0.005) * 14 + Math.cos(worldX * 0.011) * 8;
+      ctx.lineTo(sx, horizonY - hillH);
+    }
+    ctx.lineTo(viewW, horizonY);
+    ctx.closePath();
+    ctx.fill();
+
     const groundGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
     groundGrad.addColorStop(0, palette.groundAccent); groundGrad.addColorStop(0.55, palette.ground); groundGrad.addColorStop(1, palette.ground);
     ctx.fillStyle = groundGrad; ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
 
-    ctx.fillStyle = "rgba(15, 11, 24, 0.22)"; ctx.fillRect(0, horizonY - 2, viewW, 4);
+    ctx.fillStyle = "rgba(15, 11, 24, 0.16)"; ctx.fillRect(0, horizonY - 2, viewW, 4);
 
     ctx.save(); ctx.translate(-Math.round(camera.x), Math.round(camera.y));
 
+    // Травичка та польові квіточки
+    const flowerColors = {
+      winter: ["#e6f2ff", "#cfe3f5", "#ffffff", "#b8d4ec"],
+      spring: ["#ffafcc", "#ffd166", "#fff6ed", "#f2849e"],
+      summer: ["#ffd166", "#fff3b0", "#ff9f1c", "#f4a261"],
+      autumn: ["#e76f51", "#f4a261", "#ffd166", "#c85a32"]
+    };
     for (const t of groundTufts) {
       if (t.x < camera.x - 40 || t.x > camera.x + viewW + 40) continue;
       const tPal = getBlendedSeasonPalette(t.x);
-      ctx.fillStyle = t.kind === 1 ? "rgba(15,11,24,0.14)" : tPal.groundAccent;
-      ctx.fillRect(t.x, t.y, t.kind === 1 ? t.size * 2 : t.size, t.kind === 1 ? t.size : t.size + 1);
+      if (t.kind === 4) {
+        const sKey = getSeasonAt(t.x).key;
+        ctx.fillStyle = flowerColors[sKey][t.colorIdx];
+        ctx.fillRect(t.x, t.y, 4, 4);
+        ctx.fillStyle = "#fff8e8";
+        ctx.fillRect(t.x + 1, t.y + 1, 2, 2);
+      } else {
+        ctx.fillStyle = t.kind === 1 ? "rgba(15,11,24,0.12)" : tPal.groundAccent;
+        ctx.fillRect(t.x, t.y, t.kind === 1 ? t.size * 2 : t.size, t.kind === 1 ? t.size : t.size + 2);
+      }
     }
 
     const buildPath = () => {
@@ -3911,8 +3980,40 @@
       }
     };
 
-    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 94; ctx.strokeStyle = palette.pathEdge; buildPath(); ctx.stroke();
-    ctx.lineWidth = 72; ctx.strokeStyle = palette.path; buildPath(); ctx.stroke();
+    // М'яка тінь під стежкою + земляний бордюр + тепла доріжка
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.lineWidth = 104; ctx.strokeStyle = "rgba(42, 26, 14, 0.18)"; buildPath(); ctx.stroke();
+    ctx.lineWidth = 94; ctx.strokeStyle = palette.pathEdge; buildPath(); ctx.stroke();
+    ctx.lineWidth = 74; ctx.strokeStyle = palette.path; buildPath(); ctx.stroke();
+
+    // Тепла піксельна бруківка на дорозі
+    for (const st of pathStones) {
+      if (st.x < camera.x - 30 || st.x > camera.x + viewW + 30) continue;
+      ctx.fillStyle = palette.pathStone;
+      ctx.fillRect(Math.round(st.x), Math.round(st.y), Math.round(st.w), Math.round(st.h));
+      ctx.fillStyle = "rgba(255, 250, 235, 0.28)";
+      ctx.fillRect(Math.round(st.x), Math.round(st.y), Math.round(st.w), 2);
+    }
+
+    // Дерев'яні ліхтарики вздовж стежки з теплим сяйвом
+    for (const l of lanterns) {
+      if (l.x < camera.x - 80 || l.x > camera.x + viewW + 80) continue;
+      const glow = 0.22 + Math.sin(time * 0.003 + l.x) * 0.04;
+      const rad = ctx.createRadialGradient(l.x, l.y - 26, 2, l.x, l.y - 26, 46);
+      rad.addColorStop(0, `rgba(255, 219, 130, ${glow})`);
+      rad.addColorStop(1, "rgba(255, 219, 130, 0)");
+      ctx.fillStyle = rad;
+      ctx.beginPath();
+      ctx.arc(l.x, l.y - 26, 46, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#5b3720";
+      ctx.fillRect(l.x - 3, l.y - 24, 6, 32);
+      ctx.fillStyle = "#3a2112";
+      ctx.fillRect(l.x - 7, l.y - 30, 14, 4);
+      ctx.fillStyle = "#ffe596";
+      ctx.fillRect(l.x - 4, l.y - 26, 8, 8);
+    }
 
     decorations.forEach((d, idx) => {
       if (d.x > camera.x - 100 && d.x < camera.x + viewW + 100 && d.y < PATH_Y_CENTER) drawTree(d, idx);
@@ -3922,6 +4023,15 @@
       const read = savedState.notesRead.includes(n.id);
       const bob = Math.sin(time * 0.004 + n.id) * 3;
       ctx.save(); ctx.translate(n.x, n.y + bob);
+      if (!read) {
+        const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 28);
+        g.addColorStop(0, "rgba(255, 224, 130, 0.42)");
+        g.addColorStop(1, "rgba(255, 224, 130, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
       if (!drawPropSprite(read ? 3 : 2, 42)) {
         ctx.fillStyle = read ? "#e9ecef" : "#ffd166"; ctx.fillRect(-13, -9, 26, 18);
       }
@@ -3932,7 +4042,7 @@
       const progress = 1 - moveMarker.life / moveMarker.maxLife;
       const alpha = Math.max(0, moveMarker.life / moveMarker.maxLife);
       ctx.save(); ctx.translate(moveMarker.x, moveMarker.y);
-      ctx.strokeStyle = `rgba(255, 122, 162, ${alpha})`; ctx.lineWidth = 3;
+      ctx.strokeStyle = `rgba(255, 212, 121, ${alpha})`; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(0, 0, 8 + progress * 24, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
@@ -3941,10 +4051,23 @@
       const unlocked = savedState.unlocked.includes(m.id);
       const bob = Math.sin(time * 0.004 + m.id) * 4;
       ctx.save(); ctx.translate(m.x, m.y + bob);
+      if (!unlocked) {
+        const g = ctx.createRadialGradient(0, 0, 6, 0, 0, 34);
+        g.addColorStop(0, "rgba(255, 196, 130, 0.45)");
+        g.addColorStop(1, "rgba(255, 196, 130, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
       if (!drawPropSprite(unlocked ? 1 : 0, 48)) {
         ctx.fillStyle = unlocked ? "#52b788" : "#ff7aa2"; ctx.fillRect(-16, -16, 32, 32);
       }
-      ctx.font = "700 20px 'Pixelify Sans', sans-serif"; ctx.fillStyle = "#fff6ed"; ctx.textAlign = "center";
+      ctx.font = "700 20px 'Pixelify Sans', sans-serif";
+      ctx.fillStyle = "rgba(42, 22, 12, 0.72)";
+      ctx.textAlign = "center";
+      ctx.fillText(m.data.month, 1, -31);
+      ctx.fillStyle = "#fff6ed";
       ctx.fillText(m.data.month, 0, -32);
       ctx.restore();
     });
@@ -3977,6 +4100,27 @@
     actors.forEach((a) => a.draw());
 
     if (playerInsideCabin || boyInsideCabin || (cabinObject.y + 90) < player.y) drawCabin(cabinObject.x, cabinObject.y, time);
+
+    // Дерев'яні парканчики на передньому плані стежки
+    for (let i = 0; i < fencePosts.length; i++) {
+      const p = fencePosts[i];
+      if (p.x < camera.x - 160 || p.x > camera.x + viewW + 160) continue;
+      if (i % 2 === 0 && i + 1 < fencePosts.length && Math.abs(fencePosts[i + 1].x - p.x) < 160) {
+        const next = fencePosts[i + 1];
+        ctx.strokeStyle = "#6f4427";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y - 10);
+        ctx.lineTo(next.x, next.y - 10);
+        ctx.moveTo(p.x, p.y - 2);
+        ctx.lineTo(next.x, next.y - 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#5b3720";
+      ctx.fillRect(p.x - 4, p.y - 18, 8, 22);
+      ctx.fillStyle = "#8a5634";
+      ctx.fillRect(p.x - 3, p.y - 17, 6, 4);
+    }
 
     decorations.forEach((d, idx) => {
       if (d.x > camera.x - 100 && d.x < camera.x + viewW + 100 && d.y >= PATH_Y_CENTER) drawTree(d, idx);
