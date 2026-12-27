@@ -1297,7 +1297,7 @@
 
   const noteObjects = NOTES.map((text, idx) => {
     const x = idx === 4 ? 4460 : 620 + idx * 940;
-    const adjustedX = idx === 2 ? 2480 : x;
+    const adjustedX = idx === 2 ? 2600 : x;
     const offsetY = idx === 4 ? -48 : (idx % 2 === 0 ? 54 : -60);
     return { type: "note", id: idx, x: adjustedX, y: getPathY(adjustedX) + offsetY, text };
   });
