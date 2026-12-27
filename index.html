@@ -919,20 +919,90 @@
       pointer-events: none;
     }
 
-    /* Final letter */
+    /* Final letter — святкове оформлення в дусі затишного будиночка */
+    #final-modal .modal-card {
+      max-width: 540px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 212, 121, 0.16), transparent 55%),
+        linear-gradient(180deg, #5e3723, #3b2115 62%, #2b1810);
+      box-shadow:
+        inset 0 0 0 3px var(--panel-inner),
+        inset 0 0 28px rgba(255, 212, 121, 0.12),
+        0 18px 46px rgba(0, 0, 0, 0.82);
+    }
+
+    .final-garland {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 2px auto 12px;
+      padding: 6px 14px;
+      width: fit-content;
+      border-radius: 999px;
+      background: rgba(28, 15, 10, 0.42);
+      border: 1.5px solid rgba(255, 212, 121, 0.35);
+    }
+
+    .final-bulb {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      animation: bulbGlow 2.2s ease-in-out infinite;
+    }
+    .final-bulb:nth-child(1) { background: #ffd479; box-shadow: 0 0 10px #ffd479; animation-delay: 0s; }
+    .final-bulb:nth-child(2) { background: #f2849e; box-shadow: 0 0 10px #f2849e; animation-delay: 0.35s; }
+    .final-bulb:nth-child(3) { background: #9be7c4; box-shadow: 0 0 10px #9be7c4; animation-delay: 0.7s; }
+    .final-bulb:nth-child(4) { background: #ffd479; box-shadow: 0 0 10px #ffd479; animation-delay: 1.05s; }
+    .final-bulb:nth-child(5) { background: #f2849e; box-shadow: 0 0 10px #f2849e; animation-delay: 1.4s; }
+    .final-bulb:nth-child(6) { background: #9be7c4; box-shadow: 0 0 10px #9be7c4; animation-delay: 1.75s; }
+
+    @keyframes bulbGlow {
+      0%, 100% { opacity: 0.55; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
     #final-letter-text {
+      position: relative;
       text-align: left;
       white-space: pre-wrap;
-      line-height: 1.55;
-      font-size: 22px;
+      line-height: 1.62;
+      font-size: 25px;
       font-family: var(--font-festive);
-      background: linear-gradient(180deg, #fff7e6, #f2dec0);
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 39px,
+          rgba(166, 118, 72, 0.14) 40px
+        ),
+        linear-gradient(180deg, #fffaf0 0%, #f8ebd4 55%, #efe0c2 100%);
       color: #3a2214;
-      padding: 18px;
-      border-radius: 12px;
-      border: 3px solid var(--panel-border);
-      min-height: 160px;
-      box-shadow: inset 0 2px 8px rgba(74, 40, 18, 0.14);
+      padding: 24px 24px 22px 26px;
+      border-radius: 14px;
+      border: 2.5px solid #d59d5e;
+      outline: 2px dashed rgba(138, 84, 50, 0.35);
+      outline-offset: -8px;
+      min-height: 190px;
+      box-shadow:
+        inset 0 2px 10px rgba(74, 40, 18, 0.14),
+        0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    #final-letter-text::first-letter {
+      font-size: 40px;
+      line-height: 0.9;
+      color: #8f3b2b;
+      padding-right: 4px;
+      font-weight: 700;
+    }
+
+    .final-letter-seal {
+      margin-top: 10px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      opacity: 0.9;
     }
 
     .countdown-box {
@@ -949,6 +1019,11 @@
 
     @media (max-width: 520px) {
       .modal-title { font-size: 28px; }
+      #final-letter-text {
+        font-size: 22px;
+        padding: 20px 18px;
+        line-height: 1.56;
+      }
       #memory-modal .modal-card {
         width: 96vw;
         max-width: 96vw;
@@ -1061,6 +1136,14 @@
   <div class="modal-card">
     <button class="close-btn" type="button" data-close="final-modal">✕</button>
     <h3 class="modal-title">🎆 Наш затишний будиночок</h3>
+    <div class="final-garland" aria-hidden="true">
+      <span class="final-bulb"></span>
+      <span class="final-bulb"></span>
+      <span class="final-bulb"></span>
+      <span class="final-bulb"></span>
+      <span class="final-bulb"></span>
+      <span class="final-bulb"></span>
+    </div>
     <div id="final-lock-view" style="display:none;">
       <p style="font-size:14px; color:var(--text-muted);">Цей лист відкриється зовсім скоро…</p>
       <div class="countdown-box" id="countdown-display">00д : 00г : 00хв : 00с</div>
@@ -1068,6 +1151,7 @@
     </div>
     <div id="final-letter-view" style="display:none;">
       <div id="final-letter-text"></div>
+      <div class="final-letter-seal">✦ 27 січня · 1:39 · Назавжди разом ✦</div>
       <button class="primary-btn" type="button" data-close="final-modal">Обійняти міцно 🤗</button>
     </div>
   </div>
@@ -1093,37 +1177,30 @@
   const BIRTHDAY_CANDLE_ON_URL = "";
 
   const MEMORIES = [
-    { month: "Січень",   icon: "❄️", minigame: "slide_unlock",      image: "https://drive.google.com/thumbnail?id=1vdQE4XRdSTdvezIgKhBeVBRC74N2EQ6h&sz=w1200", caption: "27 січня, 1:36 — момент, з якого почалася наша особлива історія. Дякую, що ти є!" },
-    { month: "Лютий",    icon: "💝", minigame: "heart_puzzle",      image: "https://drive.google.com/thumbnail?id=165_2NKUNy36kzNgh8omcV5zKBrMOojSK&sz=w1200", caption: "Лютий був холодним, але поруч із тобою навіть найлютіші морози здавалися теплими." },
-    { month: "Березень", icon: "☀️", minigame: "melt_snow",         image: "https://drive.google.com/thumbnail?id=1-9Mwjvelw3bPkwl-2YX3n6_M3nOHkAWA&sz=w1200", caption: "Разом із першим весняним сонцем розквітло і все навколо нас." },
-    { month: "Квітень",  icon: "🌷", minigame: "pick_flowers",      image: "https://drive.google.com/thumbnail?id=1PbQ_6cjgZ2kheSWwmuL0aAr35658JqnE&sz=w1200", caption: "Квітневі прогулянки, квіти та твій сміх — мої улюблені спогади весни." },
-    { month: "Травень",  icon: "🎓", minigame: "session_checklist", image: "https://drive.google.com/thumbnail?id=1Qb-LGs9n0_e058o6MLX9Ym__8M4tYU8n&sz=w1200", caption: "Разом ми впораємося з будь-якою сесією, дедлайнами та випробуваннями!" },
-    { month: "Червень",  icon: "🎂", minigame: "birthday_cake",     image: "https://drive.google.com/thumbnail?id=1rdKvouMNpJRZdWTRNwTZ3Mbp8zj2DwyF&sz=w1200", caption: "День народження — теплий торт, свічки, бажання і щастя бути поруч із тобою." },
-    { month: "Липень",   icon: "🏖️", minigame: "sand_treasure",     image: "https://drive.google.com/thumbnail?id=11iULnVDzGdb0z5Y3EWyNRVvxJsOX1Br3&sz=w1200", caption: "Біля річки, під сонцем — найкращий скарб цього літа завжди був поруч зі мною." },
-    { month: "Серпень",  icon: "🌠", minigame: "catch_stars",       image: "https://drive.google.com/thumbnail?id=107EN06L3Hfvmen44-vXc28-SB2E7L53z&sz=w1200", caption: "Зорепад бажань. Моє головне бажання вже збулося — це ти." },
-    { month: "Вересень", icon: "📚", minigame: "schedule_builder",  image: "https://drive.google.com/thumbnail?id=1pdoo-JvPwASgjDUCPXoj63qx4eKDZK5Z&sz=w1200", caption: "Новий навчальний рік, нові пари й перерви на каву, які так приємно ділити з тобою." },
-    { month: "Жовтень",  icon: "🍂", minigame: "gather_leaves",     image: "https://drive.google.com/thumbnail?id=16ZPjAgH8cSlzfjy62h-vty_LQpQmJYFh&sz=w1200", caption: "Золота осінь, шурхіт листя під ногами й теплі обійми в прохолодні дні." },
-    { month: "Листопад", icon: "🍷", minigame: "mulled_wine",        image: "https://drive.google.com/thumbnail?id=1d2dYlsU24ztutpDSH-j68UmEYWzNRU5V&sz=w1200", caption: "Глінтвейн, улюблений фільм і один плед на двох — наш ідеальний листопад." },
-    { month: "Грудень",  icon: "🎄", minigame: "decorate_tree",     image: "https://drive.google.com/thumbnail?id=1NdgSpxVV2qqZ6UBfl7llFKtUHistPPop&sz=w1200", caption: "Святкова ялинка, вогники і ще один щасливий рік, який ми прожили разом!" }
+    { month: "Січень",   icon: "❄️", minigame: "slide_unlock",      image: "https://drive.google.com/thumbnail?id=1vdQE4XRdSTdvezIgKhBeVBRC74N2EQ6h&sz=w1200", caption: "27 січня, 1:39 — момент, з якого почалася наша особлива історія. Дякую, що ти є!" },
+    { month: "Лютий",    icon: "💝", minigame: "heart_puzzle",      image: "https://drive.google.com/thumbnail?id=165_2NKUNy36kzNgh8omcV5zKBrMOojSK&sz=w1200", caption: "Момент коли ти повірила мені та сказала \"так\". Навіть коли зникало світло й було холодно, поруч із тобою завжди було тепло." },
+    { month: "Березень", icon: "☀️", minigame: "melt_snow",         image: "https://drive.google.com/thumbnail?id=1-9Mwjvelw3bPkwl-2YX3n6_M3nOHkAWA&sz=w1200", caption: "Ми так старанно вчились, що стали гордістю універу, а вечори проводили за переглядом серіалу за наказом Гострих картузів" },
+    { month: "Квітень",  icon: "🌷", minigame: "pick_flowers",      image: "https://drive.google.com/thumbnail?id=1PbQ_6cjgZ2kheSWwmuL0aAr35658JqnE&sz=w1200", caption: "Кінець навчання та початок ідеальних вечорів: майн, тіні бук шоп, чіл та насолода один одним" },
+    { month: "Травень",  icon: "🎓", minigame: "session_checklist", image: "https://drive.google.com/thumbnail?id=1Qb-LGs9n0_e058o6MLX9Ym__8M4tYU8n&sz=w1200", caption: "Разом ми впораємося з будь-якими випробуваннями. Головне триматись разом" },
+    { month: "Червень",  icon: "🎂", minigame: "birthday_cake",     image: "https://drive.google.com/thumbnail?id=1rdKvouMNpJRZdWTRNwTZ3Mbp8zj2DwyF&sz=w1200", caption: "Мій найтепліший день народження, який ти мені подарувала, та твій: затишний, щасливий, коли здійснюються навіть найменші дитячі бажання." },
+    { month: "Липень",   icon: "🏖️", minigame: "sand_treasure",     image: "https://drive.google.com/thumbnail?id=11iULnVDzGdb0z5Y3EWyNRVvxJsOX1Br3&sz=w1200", caption: "Тихе літо в селі, де не було зайвої метушні. Лише ти, я та наші спільні спокійні дні." },
+    { month: "Серпень",  icon: "🌠", minigame: "catch_stars",       image: "https://drive.google.com/thumbnail?id=107EN06L3Hfvmen44-vXc28-SB2E7L53z&sz=w1200", caption: "Нехай небо сипле зорями, але мені вже не потрібно нічого просити, бо головне бажання збулося, коли поруч з’явилася ти." },
+    { month: "Вересень", icon: "📚", minigame: "schedule_builder",  image: "https://drive.google.com/thumbnail?id=1pdoo-JvPwASgjDUCPXoj63qx4eKDZK5Z&sz=w1200", caption: "Новий навчальний рік, нові пари й перерви на каву, які так приємно ділити з тобою. Ми такі нішеві 😄" },
+    { month: "Жовтень",  icon: "🍂", minigame: "gather_leaves",     image: "https://drive.google.com/thumbnail?id=16ZPjAgH8cSlzfjy62h-vty_LQpQmJYFh&sz=w1200", caption: "Осінь приносила відключення світла й пари, а ти — спокій, тепло та відчуття дому." },
+    { month: "Листопад", icon: "🍷", minigame: "mulled_wine",        image: "https://drive.google.com/thumbnail?id=1d2dYlsU24ztutpDSH-j68UmEYWzNRU5V&sz=w1200", caption: "За вікном може бути сіро, але у нас є ми, глінтвейн та Патрік Джейн, який знову когось переграє." },
+    { month: "Грудень",  icon: "🎄", minigame: "decorate_tree",     image: "https://drive.google.com/thumbnail?id=1NdgSpxVV2qqZ6UBfl7llFKtUHistPPop&sz=w1200", caption: "Святкова ялинка, вогники і щасливий рік, який ми прожили разом!" }
   ];
 
   const NOTES = [
-    "Ти — найкраще, що трапилося зі мною цього року 💖",
+    "Ти найкраще, що трапилося в моєму житті 💖",
     "Твоя посмішка робить будь-який день світлішим ✨",
-    "Дякую за кожну розмову, жарт і підтримку 🤗",
-    "Мені подобається бути поруч із тобою навіть у тиші 🌙",
-    "Обіймаю тебе міцно-міцно прямо зараз 💕",
-    "Попереду ще стільки неймовірних моментів разом! 🚀"
+    "Одне твоє миле слово і я перетворююсь на калюжку, мої тривоги зникають і у світі залишаємося тільки ми 🤗",
+    "Мені добре поруч із тобою навіть у повній тиші 🌙",
+    "Дякую, що ти поруч кожного дня 💖",
+    "Попереду ще стільки неймовірних моментів разом!"
   ];
 
-  const FINAL_LETTER = `Моя найдорожча,
-
-Дякую тобі за цей неймовірний рік!
-За кожну посмішку, за кожну прогулянку, за тепло твоїх рук і за те, що ти завжди поруч.
-
-Пройшовши цю маленьку гру, я просто хотів ще раз нагадати, як сильно я ціную кожну мить, проведену з тобою — від 27 січня о 1:36 до сьогоднішнього дня.
-
-Нехай наступний рік подарує нам ще більше щасливих спогадів, подорожей, затишних вечорів і здійснених мрій.`;
+  const FINAL_LETTER = `Моя кохана, дякую тобі за цей неймовірний рік, за кожну посмішку, тепло й те, що ти завжди поруч. Пройшовши цю гру, я хотів нагадати, як сильно ціную кожну мить від 27 січня о 1:39 до сьогодні. Нехай наступний рік подарує нам ще більше щасливих спогадів, затишних днів та наблизить нас до моменту, коли відстані більше не буде та ми залишимось поруч назавжди 🎄✨`;
 
   const STORAGE_KEY = "our_year_story_v1";
 
@@ -1219,9 +1296,10 @@
   });
 
   const noteObjects = NOTES.map((text, idx) => {
-    const x = 620 + idx * 940;
-    const offsetY = idx % 2 === 0 ? 54 : -60;
-    return { type: "note", id: idx, x, y: getPathY(x) + offsetY, text };
+    const x = idx === 4 ? 4460 : 620 + idx * 940;
+    const adjustedX = idx === 2 ? 2380 : x;
+    const offsetY = idx === 4 ? -48 : (idx % 2 === 0 ? 54 : -60);
+    return { type: "note", id: idx, x: adjustedX, y: getPathY(adjustedX) + offsetY, text };
   });
 
   const cabinObject = { type: "cabin", id: "cabin", x: 6550, y: getPathY(6550) - 70 };
@@ -1257,7 +1335,6 @@
 
   function isPointInCabin(wx, wy) {
     const b = getCabinBounds();
-    // Хітбокс для кліку/тапу по картинці будиночка
     return wx >= b.left && wx <= b.right && wy >= b.top && wy <= b.bottom;
   }
 
@@ -2389,7 +2466,7 @@
       sub.textContent = "Проведи повзунок праворуч, щоб відкрити Січень";
       body.innerHTML = `
         <div class="iphone-lock">
-          <div class="lock-time">1:36</div>
+          <div class="lock-time">1:39</div>
           <div class="lock-date">27 січня</div>
           <div class="slide-track" id="slide-track">
             <span class="slide-label">Свайпни, щоб розблокувати</span>
@@ -2566,7 +2643,7 @@
     } else if (type === "session_checklist") {
       title.textContent = "Закриваємо сесію";
       sub.textContent = "Постав галочки біля всіх предметів";
-      const subjects = ["Історія", "Вища математика", "Філософія", "Англійська мова", "Практика"];
+      const subjects = ["Практика", "Щоденник практики", "Заліки", "Дипломна"];
       const done = new Array(subjects.length).fill(false);
       const list = document.createElement("div");
       list.className = "checklist-box";
@@ -2582,7 +2659,7 @@
           if (done.every(Boolean)) {
             const dip = document.createElement("div");
             dip.className = "diploma-banner";
-            dip.innerHTML = "🎓 ДИПЛОМ ВІДМІННИКІВ!";
+            dip.innerHTML = "🎓 Червоний диплом наш!";
             body.appendChild(dip);
             const btn = document.createElement("button");
             btn.type = "button";
@@ -2740,9 +2817,9 @@
       activeCatchTimer = setInterval(spawnStar, 700);
     } else if (type === "schedule_builder") {
       title.textContent = "Збираємо розклад";
-      sub.textContent = "Розстав 4 пари на Пн–Чт";
-      const days = ["Пн", "Вт", "Ср", "Чт"];
-      const classes = ["💻 Інформатика", "📐 Алгебра", "☕ Кава", "🎨 Дизайн"];
+      sub.textContent = "Розстав 4 пари на Вт–Пт";
+      const days = ["Вівторок", "Середа", "Четвер", "П'ятниця"];
+      const classes = ["Психологія", "Англійська", "Французька", "Методика"];
       let nextSlot = 0;
       const grid = document.createElement("div");
       grid.className = "schedule-grid";
